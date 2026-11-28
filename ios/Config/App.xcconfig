@@ -1,0 +1,9 @@
+// Committed base config. Real values live in Secrets.xcconfig (git-ignored).
+// The app still builds and launches without it, and shows "Backend not configured".
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_WEB_CLIENT_ID =
+GOOGLE_REVERSED_CLIENT_ID = app.slotwala.google-unset
+
+#include? "Secrets.xcconfig"
