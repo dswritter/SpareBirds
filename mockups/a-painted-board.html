@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slotwala · Variant A · Painted Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#16348A; --board-ink:#0D2265; --board-2:#2A4AA6;
+  --yellow:#FFC62B; --yellow-ink:#3A2A00;
+  --red:#D3261E; --green:#127A45; --blue:#2756D0; --mustard:#E9A800;
+  --ground:#EEF1F7; --surface:#FFFFFF; --ink:#11172A; --ink-2:#4A5268; --ink-3:#5C6479;
+  --line:#DCE1EB; --line-2:#C9D0DE;
+  --ok:#127A45; --ok-bg:#E4F4EA; --warn:#9A5B00; --warn-bg:#FFF1D6; --bad:#B4231C;
+  --r:12px; --r-s:8px;
+  --shadow:0 1px 2px rgba(17,23,42,.06),0 8px 24px -12px rgba(17,23,42,.18);
+  --slab:'Alfa Slab One',Georgia,serif; --ui:'Hind',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#E6E9F0;color:var(--ink);font:16px/1.5 var(--ui);font-variant-numeric:tabular-nums}
+::selection{background:var(--yellow);color:var(--ink)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- presentation chrome (not product UI) ---------- */
+.deck{max-width:1440px;margin:0 auto;padding:40px 24px 96px}
+.deck-head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:40px}
+.deck-head h1{font:400 clamp(28px,4vw,44px)/1.05 var(--slab);color:var(--board);letter-spacing:-.01em}
+.deck-head p{color:var(--ink-2);max-width:62ch;margin-top:10px}
+.deck-links{display:flex;gap:10px;flex-wrap:wrap}
+.deck-links a{font-weight:600;color:var(--board);text-decoration:underline;text-underline-offset:3px}
+.deck h2{font:700 20px/1.2 var(--ui);margin:56px 0 6px}
+.deck h2 + p{color:var(--ink-2);margin-bottom:18px;max-width:70ch}
+.sample{display:inline-block;font-size:13px;font-weight:600;color:var(--warn);background:var(--warn-bg);padding:2px 10px;border-radius:999px}
+.webframe{border-radius:14px;overflow:auto;box-shadow:0 30px 60px -30px rgba(13,34,101,.45),0 0 0 1px rgba(13,34,101,.12);background:var(--ground)}
+.webframe > .app{min-width:1360px}
+.phones{display:flex;gap:28px;overflow-x:auto;padding:4px 4px 24px;scrollbar-color:var(--board-2) transparent}
+.phone-wrap{flex:none}
+.phone-wrap{display:flex;flex-direction:column;gap:10px}
+.phone-wrap figcaption{font-weight:600;color:var(--ink-2);font-size:14px}
+.phone{width:390px;max-width:100%;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--ground);box-shadow:0 0 0 10px #10141f,0 30px 60px -20px rgba(13,34,101,.5);display:flex;flex-direction:column;margin:10px}
+.statusbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:600}
+
+/* ---------- product: shared ---------- */
+.wordmark{font:400 24px/1 var(--slab);color:var(--yellow);text-shadow:2px 2px 0 var(--board-ink);letter-spacing:.01em}
+.board{display:inline-flex;align-items:center;gap:6px;font:400 15px/1 var(--slab);color:#fff;padding:9px 12px 8px;border-radius:7px;text-shadow:1.5px 1.5px 0 rgba(0,0,0,.32);letter-spacing:.02em;white-space:nowrap;background:var(--c,var(--board))}
+.board.lg{font-size:26px;padding:14px 18px 12px;border-radius:10px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.board.xl{font-size:27px;padding:18px 20px 15px;border-radius:12px;text-shadow:3px 3px 0 rgba(0,0,0,.28)}
+.c-events{--c:var(--red)} .c-tuition{--c:var(--green)} .c-remote{--c:var(--blue)}
+.c-promo{--c:var(--mustard)} .c-promo.board{color:var(--yellow-ink);text-shadow:1.5px 1.5px 0 rgba(255,255,255,.45)}
+.cat{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.cat::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:10px;font-weight:600;white-space:nowrap;transition:background .2s cubic-bezier(.16,1,.3,1),transform .2s cubic-bezier(.16,1,.3,1)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--board);color:#fff}
+.btn-primary:hover{background:var(--board-ink)}
+.btn-yellow{background:var(--yellow);color:var(--yellow-ink)}
+.btn-yellow:hover{background:#F5B800}
+.btn-ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn-ghost:hover{background:#F6F8FC}
+.btn-sm{height:36px;padding:0 14px;font-size:14px;border-radius:8px}
+.btn[disabled]{background:#E3E7EF;color:var(--ink-3);cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:500;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--board);color:#fff;box-shadow:none}
+.chip.dot::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed="true"].dot::before{box-shadow:0 0 0 1.5px #fff}
+.seg{display:inline-flex;background:#E2E6EF;border-radius:10px;padding:3px}
+.seg button{height:34px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--board);box-shadow:0 1px 3px rgba(17,23,42,.15)}
+.verified{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-size:13px;font-weight:600}
+.verified svg{width:15px;height:15px}
+.showup{display:inline-flex;align-items:baseline;gap:4px;font-weight:700}
+.showup small{font-weight:500;color:var(--ink-3);font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.muted{background:#E9ECF3;color:var(--ink-2)}
+.toggle{width:42px;height:24px;border-radius:999px;background:#C9D0DE;position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.toggle[aria-checked="true"]{background:var(--ok)}
+.toggle[aria-checked="true"]::after{transform:translateX(18px)}
+.muted{color:var(--ink-3)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink-2);font-size:14px}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta svg{width:16px;height:16px;color:var(--ink-3)}
+.pay{font-weight:700;font-size:18px}
+.pay small{font-weight:500;font-size:13px;color:var(--ink-3)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--c,var(--board-2));flex:none}
+
+/* ---------- web app ---------- */
+.topbar{background:var(--board);color:#fff;height:64px;display:flex;align-items:center;gap:40px;padding:0 28px}
+.topnav{display:flex;gap:4px;height:100%}
+.topnav a{display:flex;align-items:center;padding:0 14px;color:#C9D3F2;font-weight:600;text-decoration:none;position:relative}
+.topnav a[aria-current="page"]{color:#fff}
+.topnav a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--yellow)}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.modeswitch{display:inline-flex;background:var(--board-ink);border-radius:10px;padding:3px}
+.modeswitch button{height:32px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:#AFBCE6}
+.modeswitch button[aria-pressed="true"]{background:var(--yellow);color:var(--yellow-ink)}
+.prefbar{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prefbar .lbl{font-size:13px;font-weight:600;color:var(--ink-3);margin-right:-4px}
+.prefbar .sep{width:1px;height:28px;background:var(--line)}
+.where{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.where svg{color:var(--red)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;padding:28px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px}
+.section-title h3{font:700 22px/1.2 var(--ui);letter-spacing:-.01em}
+.section-title .muted{font-size:14px}
+.feed{display:flex;flex-direction:column;gap:12px}
+.slot{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--surface);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);transition:box-shadow .25s cubic-bezier(.16,1,.3,1)}
+.slot:hover{box-shadow:0 1px 2px rgba(17,23,42,.06),0 14px 30px -14px rgba(17,23,42,.3)}
+.slot.is-selected{box-shadow:0 0 0 2px var(--board),0 14px 30px -14px rgba(17,23,42,.3)}
+.slot .when{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.slot .when .day{font-size:13px;font-weight:600;color:var(--ink-3)}
+.slot h4{font:600 17px/1.3 var(--ui);margin:4px 0 6px}
+.slot .actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.daygroup{font-size:13px;font-weight:700;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;margin:14px 0 2px}
+.panel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.panel + .panel{margin-top:20px}
+.detail h3{font:700 24px/1.2 var(--ui);letter-spacing:-.01em;margin:14px 0 6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:18px 0;font-size:15px}
+.kv dt{color:var(--ink-3)} .kv dd{font-weight:500}
+.poster{display:flex;gap:12px;align-items:center;padding:14px;border-radius:10px;background:#F4F6FA;margin:16px 0}
+.poster b{display:block}
+.poster .stats{display:flex;gap:14px;font-size:13px;color:var(--ink-2)}
+.wa{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink-2);margin-top:12px}
+.wa svg{color:var(--ok)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.week .d{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.week .d > span{font-size:12px;font-weight:700;color:var(--ink-3);text-align:center}
+.week .cell{height:34px;border-radius:7px;background:#F1F3F8;box-shadow:inset 0 0 0 1px var(--line)}
+.week .cell.free{background:#fff;box-shadow:inset 0 0 0 1.5px var(--board-2)}
+.week .cell.booked{background:var(--c);box-shadow:none;color:#fff;font:400 11px/34px var(--slab);text-align:center;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink-3);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* poster web */
+.workspace.poster-ws{grid-template-columns:460px minmax(0,1fr)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label,.field .lab{font-size:14px;font-weight:600}
+.input{height:46px;border-radius:10px;border:1px solid var(--line-2);background:#fff;padding:0 14px;width:100%}
+.input:focus{outline:none;border-color:var(--board);box-shadow:0 0 0 3px rgba(39,86,208,.18)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.catpick{display:flex;flex-wrap:wrap;gap:8px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;height:46px;overflow:hidden;background:#fff}
+.stepper button{width:44px;height:100%;font-size:20px;color:var(--board)}
+.stepper b{min-width:36px;text-align:center}
+.hint{font-size:13px;color:var(--ink-3)}
+.preview{border-radius:10px;padding:14px;background:#F4F6FA;display:flex;gap:14px;align-items:center;margin:6px 0 18px}
+table.applicants{width:100%;border-collapse:collapse;font-size:15px}
+.applicants th{text-align:left;font-size:13px;font-weight:600;color:var(--ink-3);padding:10px 12px;border-bottom:1px solid var(--line)}
+.applicants th button{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.applicants td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.applicants tr.is-confirmed td{background:#F5FBF7}
+.person{display:flex;align-items:center;gap:10px}
+.person b{display:block;font-weight:600}
+.person small{color:var(--ink-3);font-size:13px}
+.rate{display:flex;align-items:center;gap:10px}
+.rate .bar{width:80px;height:8px;border-radius:999px;background:#E6E9F0;overflow:hidden}
+.rate .bar i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.rate .bar i.mid{background:var(--mustard)}
+.slothead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.fill{display:flex;gap:6px;align-items:center}
+.fill i{width:26px;height:26px;border-radius:7px;background:#E6E9F0;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+.fill i.on{background:var(--ok);box-shadow:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 6px}
+.tabs button{padding:10px 14px;font-weight:600;color:var(--ink-3);position:relative}
+.tabs button[aria-selected="true"]{color:var(--board)}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--board)}
+.count{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:#E6E9F0;font-size:12px;margin-left:6px}
+
+/* ---------- mobile app ---------- */
+.m-top{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 12px}
+.m-body{flex:1;overflow:hidden;padding:0 20px;display:flex;flex-direction:column}
+.m-title{font:700 26px/1.15 var(--ui);letter-spacing:-.015em;margin:6px 0 6px}
+.m-sub{color:var(--ink-2);font-size:15px}
+.progress{display:flex;gap:6px;margin:4px 0 18px}
+.progress i{flex:1;height:5px;border-radius:5px;background:#D5DBE7}
+.progress i.on{background:var(--board)}
+.m-q{font-weight:700;font-size:16px;margin:20px 0 10px}
+.radius{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.range{position:relative;height:28px;margin:14px 4px 4px}
+.range .track{position:absolute;top:12px;left:0;right:0;height:5px;border-radius:5px;background:#DCE1EB}
+.range .track i{display:block;height:100%;width:28%;background:var(--board);border-radius:5px}
+.range .knob{position:absolute;top:2px;left:calc(28% - 12px);width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--board),0 2px 6px rgba(0,0,0,.2)}
+.range-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+.avail{display:grid;grid-template-columns:52px repeat(7,1fr);gap:5px;align-items:center;font-size:12px}
+.avail > span{font-weight:600;color:var(--ink-3);text-align:center}
+.avail > span.r{text-align:left}
+.avail button{height:32px;border-radius:7px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2)}
+.avail button[aria-pressed="true"]{background:var(--board);box-shadow:none}
+.safety{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-top:16px}
+.safety b{display:block;font-size:15px}
+.safety small{color:var(--ink-3);font-size:13px;line-height:1.35;display:block}
+.m-foot{padding:14px 20px 30px;flex:none}
+.m-foot .btn{width:100%;height:52px;font-size:16px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:8px 8px 26px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--ink-3);text-decoration:none}
+.tabbar a svg{width:22px;height:22px}
+.tabbar a[aria-current="page"]{color:var(--board)}
+.stack{position:relative;flex:1;margin-top:6px}
+.card{position:absolute;inset:0 0 auto 0;background:var(--surface);border-radius:20px;box-shadow:0 2px 4px rgba(17,23,42,.06),0 20px 40px -20px rgba(17,23,42,.35);padding:18px}
+.card.back2{transform:translateY(28px) scale(.9);opacity:.55}
+.card.back1{transform:translateY(14px) scale(.95);opacity:.85}
+.card.front{transform:rotate(-1.5deg)}
+.card h4{font:700 22px/1.2 var(--ui);letter-spacing:-.01em;margin:16px 0 4px}
+.card .why{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2);font-size:14px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px}
+.card .why span{display:flex;gap:8px;align-items:center}
+.card .why svg{color:var(--ok);width:16px;height:16px}
+.swipe-actions{display:flex;justify-content:center;align-items:center;gap:22px;padding:12px 0 14px}
+.round{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 6px 16px -6px rgba(17,23,42,.35)}
+.round svg{width:24px;height:24px}
+.round.book{width:74px;height:74px;background:var(--board);color:#fff}
+.round.book svg{width:30px;height:30px;stroke-width:2.4}
+.round.skip{color:var(--bad)} .round.save{color:var(--board)}
+.swipe-actions small{display:block;text-align:center;font-size:12px;font-weight:600;color:var(--ink-3);margin-top:6px}
+.confirm-hero{background:var(--board);color:#fff;margin:0 -20px;padding:18px 20px 26px;text-align:left}
+.confirm-hero .tick{width:44px;height:44px;border-radius:50%;background:var(--yellow);color:var(--yellow-ink);display:grid;place-items:center;margin-bottom:12px}
+.confirm-hero h3{font:400 30px/1.05 var(--slab);color:var(--yellow);text-shadow:2px 2px 0 var(--board-ink)}
+.confirm-hero p{color:#D2DAF5;margin-top:6px}
+.ticket{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);margin-top:-14px;padding:18px;position:relative}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.m-app{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.m-app .grow{flex:1;min-width:0}
+.m-app b{display:block;font-size:15px}
+.m-app small{display:block;color:var(--ink-3);font-size:13px}
+.m-app .btn-sm{padding:0 12px}
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px;font-size:14px;line-height:1.4;margin-top:14px}
+.notice svg{flex:none;margin-top:1px}
+@media (max-width:640px){
+  .deck{padding:28px 16px 72px}
+  .phones{gap:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20V4z"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4v-9z"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7z"/><path d="M4 7l11-3v3"/><circle cx="16" cy="13.5" r="1.2"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="msg" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3.4 6.5L4 20l1.3-3.6A8 8 0 0 1 4 12z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.6 3.5 5.2"/></symbol>
+  </defs>
+</svg>
+
+<main class="deck">
+  <header class="deck-head">
+    <div>
+      <h1>Variant A · Painted Board</h1>
+      <p>Takes its cue from India's hand-painted shop signboards. A signboard-blue shell, one paint colour per kind of work, and every time slot lettered as its own little board, so "when" is the loudest thing on every screen.</p>
+    </div>
+    <div class="deck-links"><span class="sample">All names, places and numbers are sample data</span><a href="index.html">All variants</a><a href="b-chart-prepared.html">Variant B →</a></div>
+  </header>
+
+  <!-- =============== WEB · DOER =============== -->
+  <h2>Web · Finding work</h2>
+  <p>The preference bar works like a dating app's filters: set your radius, days and work type once, and the feed fills with slots that match. Click a slot to see the details and book on the right. Your week sits underneath.</p>
+  <div class="webframe"><div class="app">
+    <header class="topbar">
+      <span class="wordmark">Slotwala</span>
+      <nav class="topnav" aria-label="Main">
+        <a href="#" aria-current="page">Discover</a><a href="#">My slots</a><a href="#">Earnings</a><a href="#">Messages</a>
+      </nav>
+      <div class="right">
+        <div class="modeswitch" role="group" aria-label="Mode"><button aria-pressed="true">Find work</button><button aria-pressed="false">Hire</button></div>
+        <svg class="i" style="color:#C9D3F2"><use href="#bell"/></svg>
+        <span class="avatar" style="--c:var(--mustard);color:var(--yellow-ink)">PN</span>
+      </div>
+    </header>
+    <div class="prefbar">
+      <span class="where"><svg class="i"><use href="#pin"/></svg>Koramangala, Bengaluru</span>
+      <div class="seg" role="group" aria-label="Distance"><button aria-pressed="true">Within 5 km</button><button aria-pressed="false">Whole city</button><button aria-pressed="false">Anywhere · remote</button></div>
+      <span class="sep"></span>
+      <span class="lbl">When</span>
+      <button class="chip" aria-pressed="true">This weekend</button>
+      <button class="chip" aria-pressed="false">Weekday evenings</button>
+      <span class="sep"></span>
+      <span class="lbl">Type</span>
+      <button class="chip dot c-events" aria-pressed="true">Events</button>
+      <button class="chip dot c-promo" aria-pressed="true">Promo &amp; errands</button>
+      <button class="chip dot c-tuition" aria-pressed="false">Tuition</button>
+      <button class="chip dot c-remote" aria-pressed="true">Remote skills</button>
+      <span class="sep"></span>
+      <button class="chip" aria-pressed="true"><svg class="i" style="width:16px;height:16px"><use href="#shield"/></svg>Verified posters only</button>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto"><svg class="i"><use href="#sliders"/></svg>All preferences</button>
+    </div>
+    <div class="workspace">
+      <section>
+        <div class="section-title"><h3>Picked for your weekend</h3><span class="muted">14 slots match · sorted by distance</span></div>
+        <div class="feed">
+          <div class="daygroup">Saturday 14 Dec</div>
+          <article class="slot is-selected">
+            <div class="when"><span class="board c-promo">10 AM – 2 PM</span><span class="day">4 hours</span></div>
+            <div>
+              <span class="cat c-promo">Promo &amp; errands</span>
+              <h4>Pamphlet distribution for a new café launch</h4>
+              <div class="meta"><span><svg class="i"><use href="#pin"/></svg>1.8 km · Forum Mall signal</span><span class="verified"><svg class="i"><use href="#shield"/></svg>Brew &amp; Bun</span></div>
+            </div>
+            <div class="actions"><span class="pay">₹600 <small>/ slot</small></span><button class="btn btn-primary btn-sm">Book slot</button></div>
+          </article>
+          <article class="slot">
+            <div class="when"><span class="board c-events">4 PM – 10 PM</span><span class="day">6 hours</span></div>
+            <div>
+              <span class="cat c-events">Events</span>
+              <h4>Guest registration desk, wedding reception</h4>
+              <div class="meta"><span><svg class="i"><use href="#pin"/></svg>3.2 km · HSR Layout</span><span class="verified"><svg class="i"><use href="#shield"/></svg>Shubh Events</span><span class="tag warn">2 spots left</span></div>
+            </div>
+            <div class="actions"><span class="pay">₹1,200 <small>/ slot</small></span><button class="btn btn-primary btn-sm">Book slot</button></div>
+          </article>
+          <article class="slot">
+            <div class="when"><span class="board c-remote">7 PM – 10 PM</span><span class="day">3 hours · remote</span></div>
+            <div>
+              <span class="cat c-remote">Remote skills</span>
+              <h4>Test a food-delivery app checkout on Android</h4>
+              <div class="meta"><span><svg class="i"><use href="#globe"/></svg>From home</span><span class="verified"><svg class="i"><use href="#shield"/></svg>Tiffinly</span></div>
+            </div>
+            <div class="actions"><span class="pay">₹900 <small>/ slot</small></span><button class="btn btn-ghost btn-sm">Applied · waiting</button></div>
+          </article>
+          <div class="daygroup">Sunday 15 Dec</div>
+          <article class="slot">
+            <div class="when"><span class="board c-events">8 AM – 1 PM</span><span class="day">5 hours</span></div>
+            <div>
+              <span class="cat c-events">Events</span>
+              <h4>Water station volunteer, 10K city run</h4>
+              <div class="meta"><span><svg class="i"><use href="#pin"/></svg>4.6 km · Agara Lake</span><span class="verified"><svg class="i"><use href="#shield"/></svg>RunBLR</span></div>
+            </div>
+            <div class="actions"><span class="pay">₹750 <small>/ slot</small></span><span class="tag ok"><svg class="i" style="width:14px;height:14px"><use href="#check"/></svg>Booked</span></div>
+          </article>
+          <article class="slot">
+            <div class="when"><span class="board c-promo">11 AM – 3 PM</span><span class="day">4 hours</span></div>
+            <div>
+              <span class="cat c-promo">Promo &amp; errands</span>
+              <h4>In-store product sampling, organic juice brand</h4>
+              <div class="meta"><span><svg class="i"><use href="#pin"/></svg>2.1 km · 80 Ft Road</span><span class="muted" style="font-size:13px">Poster not verified yet</span></div>
+            </div>
+            <div class="actions"><span class="pay">₹700 <small>/ slot</small></span><button class="btn btn-primary btn-sm">Book slot</button></div>
+          </article>
+        </div>
+      </section>
+
+      <aside>
+        <div class="panel detail">
+          <span class="board lg c-promo">SAT 10 AM – 2 PM</span>
+          <h3>Pamphlet distribution for a new café launch</h3>
+          <span class="pay" style="font-size:22px">₹600 <small>paid in cash or UPI at end of shift</small></span>
+          <dl class="kv">
+            <dt>Where</dt><dd>Forum Mall signal, Koramangala · 1.8 km</dd>
+            <dt>Report to</dt><dd>Café counter, 9:45 AM</dd>
+            <dt>You'll do</dt><dd>Hand out 400 flyers near the signal and the bus stop. T-shirt provided.</dd>
+            <dt>Spots</dt><dd>3 of 5 filled</dd>
+          </dl>
+          <div class="poster">
+            <span class="avatar" style="--c:var(--red)">BB</span>
+            <div style="flex:1">
+              <b>Brew &amp; Bun <span class="verified" style="margin-left:4px"><svg class="i"><use href="#shield"/></svg>ID verified</span></b>
+              <div class="stats"><span>Pays on time 100%</span><span>23 slots posted</span><span>★ 4.8</span></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;height:50px">Book this slot instantly</button>
+          <div class="wa"><svg class="i"><use href="#msg"/></svg>You'll get confirmation and a reminder on WhatsApp.</div>
+        </div>
+        <div class="panel">
+          <div class="section-title" style="margin:0"><h3 style="font-size:17px">Your week</h3><span class="muted">Show-up rate <b style="color:var(--ok)">98%</b></span></div>
+          <div class="week">
+            <div class="d"><span>Mon</span><i class="cell"></i><i class="cell free"></i></div>
+            <div class="d"><span>Tue</span><i class="cell"></i><i class="cell"></i></div>
+            <div class="d"><span>Wed</span><i class="cell"></i><i class="cell free"></i></div>
+            <div class="d"><span>Thu</span><i class="cell"></i><i class="cell"></i></div>
+            <div class="d"><span>Fri</span><i class="cell"></i><i class="cell free"></i></div>
+            <div class="d"><span>Sat</span><i class="cell free"></i><i class="cell booked c-remote">7–10</i></div>
+            <div class="d"><span>Sun</span><i class="cell booked c-events">8–1</i><i class="cell free"></i></div>
+          </div>
+          <div class="legend"><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px var(--board-2)"></i>Free, open to gigs</span><span><i style="background:var(--blue)"></i>Booked</span><span>Top row: day · bottom: evening</span></div>
+        </div>
+      </aside>
+    </div>
+  </div></div>
+
+  <!-- =============== WEB · POSTER =============== -->
+  <h2>Web · Hiring for a slot</h2>
+  <p>Posters see the same top bar switched to Hire. Post a slot on the left and see a live preview of the board workers will see. Pick people on the right, ranked by show-up rate.</p>
+  <div class="webframe"><div class="app">
+    <header class="topbar">
+      <span class="wordmark">Slotwala</span>
+      <nav class="topnav" aria-label="Main">
+        <a href="#" aria-current="page">My slots</a><a href="#">Workers</a><a href="#">Payments</a><a href="#">Messages</a>
+      </nav>
+      <div class="right">
+        <div class="modeswitch" role="group" aria-label="Mode"><button aria-pressed="false">Find work</button><button aria-pressed="true">Hire</button></div>
+        <svg class="i" style="color:#C9D3F2"><use href="#bell"/></svg>
+        <span class="avatar" style="--c:var(--red)">SE</span>
+      </div>
+    </header>
+    <div class="workspace poster-ws">
+      <section class="panel">
+        <div class="section-title"><h3>Post a slot</h3><span class="muted">Takes about a minute</span></div>
+        <div class="field"><label for="t">What do you need done?</label><input id="t" class="input" value="Event staff for a wedding reception"></div>
+        <div class="field"><span class="lab">Kind of work</span>
+          <div class="catpick">
+            <button class="chip dot c-events" aria-pressed="true">Events</button>
+            <button class="chip dot c-promo" aria-pressed="false">Promo &amp; errands</button>
+            <button class="chip dot c-tuition" aria-pressed="false">Tuition</button>
+            <button class="chip dot c-remote" aria-pressed="false">Remote skills</button>
+          </div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="d">Date</label><input id="d" class="input" value="Sat, 14 Dec"></div>
+          <div class="field"><label for="f">From</label><input id="f" class="input" value="4:00 PM"></div>
+          <div class="field"><label for="to">To</label><input id="to" class="input" value="10:00 PM"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><span class="lab">People needed</span><div class="stepper"><button aria-label="Fewer">−</button><b>4</b><button aria-label="More">+</button></div></div>
+          <div class="field"><label for="p">Pay per person</label><input id="p" class="input" value="₹1,200"><span class="hint">Similar slots nearby pay ₹1,000–1,400</span></div>
+        </div>
+        <div class="field"><label for="l">Location</label><input id="l" class="input" value="Sri Sai Convention Hall, HSR Layout"></div>
+        <div class="field"><span class="lab">Who can book</span>
+          <div class="seg" role="group" aria-label="Who can book"><button aria-pressed="true">Anyone verified</button><button aria-pressed="false">Women only</button><button aria-pressed="false">My saved workers</button></div>
+        </div>
+        <span class="lab" style="font-size:14px;font-weight:600">Workers will see</span>
+        <div class="preview"><span class="board c-events">SAT 4 – 10 PM</span><div><b>Event staff for a wedding reception</b><div class="meta"><span>HSR Layout</span><span>₹1,200</span><span>4 spots</span></div></div></div>
+        <div style="display:flex;gap:10px"><button class="btn btn-primary" style="flex:1">Post slot</button><button class="btn btn-ghost">Save draft</button></div>
+      </section>
+
+      <section class="panel">
+        <div class="slothead">
+          <span class="board lg c-events">SAT 10 AM – 6 PM</span>
+          <div style="flex:1;min-width:0">
+            <h3 style="font:700 21px/1.2 var(--ui)">Stall helpers, Christmas flea market</h3>
+            <div class="meta"><span><svg class="i"><use href="#pin"/></svg>Jyoti Nivas grounds</span><span>₹1,000 each</span></div>
+          </div>
+          <div>
+            <div class="fill" aria-label="2 of 4 confirmed"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <div class="hint" style="margin-top:4px">2 of 4 confirmed</div>
+          </div>
+        </div>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Applied<span class="count">7</span></button><button role="tab" aria-selected="false">Confirmed<span class="count">2</span></button><button role="tab" aria-selected="false">Suggested for you<span class="count">12</span></button></div>
+        <table class="applicants">
+          <thead><tr><th>Worker</th><th><button>Show-up rate<svg class="i" style="width:14px;height:14px"><use href="#sort"/></svg></button></th><th>Slots done</th><th>Rating</th><th>Distance</th><th></th></tr></thead>
+          <tbody>
+            <tr class="is-confirmed"><td><div class="person"><span class="avatar" style="--c:var(--green)">RK</span><div><b>Rohan K.</b><small>Student · Christ University</small></div></div></td><td><div class="rate"><span class="bar"><i style="width:100%"></i></span><b>100%</b></div></td><td>31</td><td>★ 4.9</td><td>2.4 km</td><td><span class="tag ok"><svg class="i" style="width:14px;height:14px"><use href="#check"/></svg>Confirmed</span></td></tr>
+            <tr class="is-confirmed"><td><div class="person"><span class="avatar" style="--c:var(--blue)">AM</span><div><b>Ayesha M.</b><small>Weekends free · Hindi, Kannada</small></div></div></td><td><div class="rate"><span class="bar"><i style="width:96%"></i></span><b>96%</b></div></td><td>24</td><td>★ 4.8</td><td>3.1 km</td><td><span class="tag ok"><svg class="i" style="width:14px;height:14px"><use href="#check"/></svg>Confirmed</span></td></tr>
+            <tr><td><div class="person"><span class="avatar" style="--c:var(--mustard);color:var(--yellow-ink)">VS</span><div><b>Vikram S.</b><small>Did 3 slots for you before</small></div></div></td><td><div class="rate"><span class="bar"><i style="width:93%"></i></span><b>93%</b></div></td><td>15</td><td>★ 4.6</td><td>1.2 km</td><td><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-primary btn-sm">Confirm</button><button class="btn btn-ghost btn-sm">Pass</button></div></td></tr>
+            <tr><td><div class="person"><span class="avatar" style="--c:var(--red)">NJ</span><div><b>Neha J.</b><small>Homemaker · Sat &amp; Sun</small></div></div></td><td><div class="rate"><span class="bar"><i class="mid" style="width:78%"></i></span><b>78%</b></div></td><td>9</td><td>★ 4.5</td><td>4.0 km</td><td><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-primary btn-sm">Confirm</button><button class="btn btn-ghost btn-sm">Pass</button></div></td></tr>
+            <tr><td><div class="person"><span class="avatar" style="--c:var(--board-2)">TD</span><div><b>Tenzin D.</b><small>New on Slotwala · ID verified</small></div></div></td><td><span class="tag muted">No history yet</span></td><td>0</td><td class="muted">n/a</td><td>2.9 km</td><td><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-primary btn-sm">Confirm</button><button class="btn btn-ghost btn-sm">Pass</button></div></td></tr>
+          </tbody>
+        </table>
+        <div class="notice"><svg class="i"><use href="#alert"/></svg><span>2 spots are still open and the slot starts in 3 days. Boost it to the top of nearby feeds for ₹49.</span></div>
+      </section>
+    </div>
+  </div></div>
+
+  <!-- =============== MOBILE =============== -->
+  <h2>Mobile app</h2>
+  <p>Scroll sideways to see all four screens. Mobile works like a dating app. Set preferences once, then swipe through suggested slots. Booking is one tap, and the poster's side fits the same shape.</p>
+  <div class="phones">
+    <figure class="phone-wrap"><figcaption>1 · Preferences</figcaption>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="m-body">
+          <div style="display:flex;align-items:center;justify-content:space-between"><svg class="i" style="width:22px;height:22px"><use href="#back"/></svg><span class="muted" style="font-size:14px;font-weight:600">Step 2 of 3</span><span style="width:22px"></span></div>
+          <div class="progress"><i class="on"></i><i class="on"></i><i></i></div>
+          <h3 class="m-title">Where and when can you work?</h3>
+          <p class="m-sub">We'll only show slots that fit. Change this anytime.</p>
+          <div class="m-q">How far will you travel?</div>
+          <div class="radius">
+            <div class="seg" role="group" aria-label="Distance" style="width:100%;display:grid;grid-template-columns:1fr 1fr 1fr"><button aria-pressed="true">Nearby</button><button aria-pressed="false">Whole city</button><button aria-pressed="false">Remote</button></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px"><span style="font-weight:600">Within <b style="font-size:20px">5 km</b></span><span class="muted" style="font-size:13px">of Koramangala</span></div>
+            <div class="range"><div class="track"><i></i></div><div class="knob"></div></div>
+            <div class="range-scale"><span>1 km</span><span>10</span><span>20 km</span></div>
+          </div>
+          <div class="m-q">When are you usually free?</div>
+          <div class="avail">
+            <span></span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+            <span class="r">Morning</span><button aria-pressed="false" aria-label="Mon morning"></button><button aria-pressed="false" aria-label="Tue morning"></button><button aria-pressed="false" aria-label="Wed morning"></button><button aria-pressed="false" aria-label="Thu morning"></button><button aria-pressed="false" aria-label="Fri morning"></button><button aria-pressed="true" aria-label="Sat morning"></button><button aria-pressed="true" aria-label="Sun morning"></button>
+            <span class="r">Afternoon</span><button aria-pressed="false" aria-label="Mon afternoon"></button><button aria-pressed="false" aria-label="Tue afternoon"></button><button aria-pressed="false" aria-label="Wed afternoon"></button><button aria-pressed="false" aria-label="Thu afternoon"></button><button aria-pressed="false" aria-label="Fri afternoon"></button><button aria-pressed="true" aria-label="Sat afternoon"></button><button aria-pressed="true" aria-label="Sun afternoon"></button>
+            <span class="r">Evening</span><button aria-pressed="true" aria-label="Mon evening"></button><button aria-pressed="false" aria-label="Tue evening"></button><button aria-pressed="true" aria-label="Wed evening"></button><button aria-pressed="false" aria-label="Thu evening"></button><button aria-pressed="true" aria-label="Fri evening"></button><button aria-pressed="true" aria-label="Sat evening"></button><button aria-pressed="false" aria-label="Sun evening"></button>
+          </div>
+          <div class="safety"><span class="toggle" role="switch" aria-checked="true" aria-label="Women-safe gigs"></span><div><b>Prefer women-safe gigs</b><small>Verified posters, public venues, and women-only slots shown first.</small></div></div>
+        </div>
+        <div class="m-foot"><button class="btn btn-primary">Continue · pick work types</button></div>
+      </div>
+    </figure>
+
+    <figure class="phone-wrap"><figcaption>2 · Suggestions (swipe)</figcaption>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="m-top"><span class="wordmark" style="color:var(--board);text-shadow:2px 2px 0 var(--yellow);font-size:22px">Slotwala</span><button class="btn btn-ghost btn-sm"><svg class="i"><use href="#sliders"/></svg>5 km · Weekend</button></div>
+        <div class="m-body">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">For your Saturday</b><span class="muted" style="font-size:13px">1 of 14</span></div>
+          <div class="stack">
+            <div class="card back2"><span class="board c-remote">7 – 10 PM</span></div>
+            <div class="card back1"><span class="board c-events">4 – 10 PM</span></div>
+            <div class="card front">
+              <span class="board xl c-promo">SAT 10 AM–2 PM</span>
+              <h4>Pamphlet distribution for a café launch</h4>
+              <div class="meta" style="margin-top:6px"><span><svg class="i"><use href="#pin"/></svg>1.8 km · Forum Mall signal</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+                <span class="pay" style="font-size:26px">₹600</span>
+                <span class="verified"><svg class="i"><use href="#shield"/></svg>Brew &amp; Bun · verified</span>
+              </div>
+              <div class="why">
+                <span><svg class="i"><use href="#check"/></svg>Fits your Saturday morning</span>
+                <span><svg class="i"><use href="#check"/></svg>Inside your 5 km radius</span>
+                <span><svg class="i"><use href="#check"/></svg>Poster pays on time, 23 of 23 slots</span>
+              </div>
+            </div>
+          </div>
+          <div class="swipe-actions">
+            <div><button class="round skip" aria-label="Skip"><svg class="i"><use href="#x"/></svg></button><small>Skip</small></div>
+            <div><button class="round book" aria-label="Book"><svg class="i"><use href="#check"/></svg></button><small>Book</small></div>
+            <div><button class="round save" aria-label="Save"><svg class="i"><use href="#bookmark"/></svg></button><small>Save</small></div>
+          </div>
+        </div>
+        <nav class="tabbar" aria-label="Tabs"><a href="#" aria-current="page"><svg class="i"><use href="#home"/></svg>Discover</a><a href="#"><svg class="i"><use href="#cal"/></svg>My slots</a><a href="#"><svg class="i"><use href="#wallet"/></svg>Earnings</a><a href="#"><svg class="i"><use href="#user"/></svg>Profile</a></nav>
+      </div>
+    </figure>
+
+    <figure class="phone-wrap"><figcaption>3 · Booked</figcaption>
+      <div class="phone" style="background:var(--ground)">
+        <div class="statusbar" style="background:var(--board);color:#fff"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="m-body">
+          <div class="confirm-hero">
+            <div class="tick"><svg class="i" style="width:24px;height:24px;stroke-width:2.6"><use href="#check"/></svg></div>
+            <h3>You're booked!</h3>
+            <p>Brew &amp; Bun has your slot. Details are on WhatsApp too.</p>
+          </div>
+          <div class="ticket">
+            <div class="muted" style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">Saturday 14 Dec</div>
+            <span class="board lg c-promo">10 AM – 2 PM</span>
+            <h4 style="font:700 19px/1.25 var(--ui);margin:14px 0 8px">Pamphlet distribution for a café launch</h4>
+            <dl class="kv" style="margin:12px 0;font-size:14px">
+              <dt>Report</dt><dd>9:45 AM, café counter</dd>
+              <dt>Ask for</dt><dd>Arjun · +91 98•••• 4410</dd>
+              <dt>Pay</dt><dd>₹600, UPI at end of shift</dd>
+              <dt>Bring</dt><dd>Phone, water bottle</dd>
+            </dl>
+            <div style="display:flex;gap:10px"><button class="btn btn-ghost btn-sm" style="flex:1"><svg class="i"><use href="#pin"/></svg>Directions</button><button class="btn btn-ghost btn-sm" style="flex:1"><svg class="i"><use href="#cal"/></svg>Add to calendar</button></div>
+          </div>
+          <div class="safety" style="margin-top:14px"><span class="toggle" role="switch" aria-checked="true" aria-label="WhatsApp reminders"></span><div><b>WhatsApp reminders</b><small>Fri 8 PM and Sat 8 AM</small></div></div>
+          <div class="notice"><svg class="i"><use href="#alert"/></svg><span>Can't make it? Cancel before Fri 6 PM to keep your 98% show-up rate.</span></div>
+        </div>
+        <nav class="tabbar" aria-label="Tabs"><a href="#"><svg class="i"><use href="#home"/></svg>Discover</a><a href="#" aria-current="page"><svg class="i"><use href="#cal"/></svg>My slots</a><a href="#"><svg class="i"><use href="#wallet"/></svg>Earnings</a><a href="#"><svg class="i"><use href="#user"/></svg>Profile</a></nav>
+      </div>
+    </figure>
+
+    <figure class="phone-wrap"><figcaption>4 · Poster: pick workers</figcaption>
+      <div class="phone">
+        <div class="statusbar"><span>9:41</span><span>●●● 5G</span></div>
+        <div class="m-top"><svg class="i" style="width:22px;height:22px"><use href="#back"/></svg><b>Your slot</b><button class="btn btn-ghost btn-sm">Edit</button></div>
+        <div class="m-body">
+          <span class="board lg c-events" style="align-self:flex-start">SAT 4 – 10 PM</span>
+          <h3 style="font:700 20px/1.25 var(--ui);margin:12px 0 4px">Event staff, wedding reception</h3>
+          <div class="meta"><span>HSR Layout</span><span>₹1,200 each</span></div>
+          <div style="display:flex;align-items:center;gap:12px;margin:14px 0 4px"><div class="fill"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><b style="font-size:15px">3 of 4 confirmed</b></div>
+          <div class="seg" role="group" aria-label="Filter" style="margin-top:10px"><button aria-pressed="true">Applied · 6</button><button aria-pressed="false">Confirmed · 3</button><button aria-pressed="false">Suggested</button></div>
+          <div class="list">
+            <div class="m-app"><span class="avatar" style="--c:var(--mustard);color:var(--yellow-ink)">VS</span><div class="grow"><b>Vikram S.</b><small><b style="display:inline;color:var(--ok)">93%</b> show-up · 15 slots · 1.2 km</small></div><button class="btn btn-primary btn-sm">Confirm</button></div>
+            <div class="m-app"><span class="avatar" style="--c:var(--green)">PR</span><div class="grow"><b>Priya R.</b><small><b style="display:inline;color:var(--ok)">100%</b> show-up · 8 slots · 3.4 km</small></div><button class="btn btn-primary btn-sm">Confirm</button></div>
+            <div class="m-app"><span class="avatar" style="--c:var(--red)">NJ</span><div class="grow"><b>Neha J.</b><small><b style="display:inline;color:var(--warn)">78%</b> show-up · 9 slots · 4.0 km</small></div><button class="btn btn-ghost btn-sm">Confirm</button></div>
+            <div class="m-app"><span class="avatar" style="--c:var(--board-2)">TD</span><div class="grow"><b>Tenzin D.</b><small>New · ID verified · 2.9 km</small></div><button class="btn btn-ghost btn-sm">Confirm</button></div>
+          </div>
+        </div>
+        <nav class="tabbar" aria-label="Tabs"><a href="#" aria-current="page"><svg class="i"><use href="#cal"/></svg>My slots</a><a href="#"><svg class="i"><use href="#plus"/></svg>Post</a><a href="#"><svg class="i"><use href="#users"/></svg>Workers</a><a href="#"><svg class="i"><use href="#user"/></svg>Profile</a></nav>
+      </div>
+    </figure>
+  </div>
+</main>
+</body>
+</html>

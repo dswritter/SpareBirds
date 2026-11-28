@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slotwala Mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#11172A;--ink-2:#4A5268;--ground:#EEF1F7}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.5 'Hind',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:48px 16px 80px}
+h1{font:700 32px/1.15 'Hind',sans-serif;letter-spacing:-.015em}
+main > p{color:var(--ink-2);max-width:64ch;margin:10px 0 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+a.v{display:block;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:#fff;box-shadow:0 1px 2px rgba(17,23,42,.06),0 12px 30px -16px rgba(17,23,42,.3);transition:transform .25s cubic-bezier(.16,1,.3,1)}
+a.v:hover{transform:translateY(-2px)}
+a.v:focus-visible{outline:3px solid #FFC62B;outline-offset:3px}
+.sw{height:150px;display:flex;align-items:center;justify-content:center;gap:10px}
+.a .sw{background:#16348A}
+.a .sw span{font:400 22px/1 'Alfa Slab One',serif;color:#fff;padding:12px 14px 10px;border-radius:8px;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.b .sw{background:#121620}
+.b .sw span{font:700 26px/1 'Barlow Condensed',sans-serif;color:#FFB31A;letter-spacing:.05em;background:#1D2331;padding:10px 14px;border-radius:8px}
+.b .sw em{font:700 15px/1 'Barlow Condensed',sans-serif;font-style:normal;letter-spacing:.08em;color:#0B7A45;background:#E2F3E9;padding:6px 9px;border-radius:5px}
+.body{padding:18px 20px 22px}
+.body b{font-size:19px;display:block}
+.body p{color:var(--ink-2);margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Slotwala · two design directions</h1>
+  <p>Working mockups for the weekend and time-slot jobs platform. Each variant has web and mobile screens for both sides: people finding work and businesses hiring. "Slotwala" is a placeholder name, and all data is sample data.</p>
+  <div class="grid">
+    <a class="v a" href="a2-unified.html"><div class="sw"><span style="background:#FFC62B;color:#3A2A00;text-shadow:1.5px 1.5px 0 rgba(255,255,255,.45)">+ POST</span><span style="background:#2756D0">APPLY</span></div><div class="body"><b>A2 · Painted Board, unified (latest)</b><p>One app for everyone: guest browsing, sign-in only when you book or post, an "I'm a business" option, the Applied ↔ Posted toggle, and Community.</p></div></a>
+    <a class="v a" href="a-painted-board.html"><div class="sw"><span style="background:#E9A800;color:#3A2A00;text-shadow:1.5px 1.5px 0 rgba(255,255,255,.45)">SAT 10–2</span><span style="background:#D3261E">4–10 PM</span></div><div class="body"><b>A · Painted Board</b><p>Based on hand-painted shop signboards. Blue top bar, a colour per kind of work, swipe-to-book on mobile.</p></div></a>
+    <a class="v b" href="b-chart-prepared.html"><div class="sw"><span>10:00 → 14:00</span><em>CNF</em></div><div class="body"><b>B · Chart Prepared</b><p>Based on the railway reservation chart. Dark side rail, timetable rows, CNF / WAIT booking codes, and seats and waitlist for posters.</p></div></a>
+  </div>
+</main>
+</body>
+</html>

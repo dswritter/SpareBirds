@@ -1,0 +1,45 @@
+# secrets
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+local.properties
+ios/Config/Secrets.xcconfig
+*.keystore
+*.jks
+GoogleService-Info.plist
+google-services.json
+
+# os / editors
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# node / web
+node_modules/
+.next/
+out/
+web/.vercel/
+*.tsbuildinfo
+
+# android
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+
+# ios
+ios/build/
+ios/DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# supabase
+supabase/.temp/
+supabase/.branches/
+
+# tooling
+.impeccable/review/
+.impeccable/mocks/
+.claude/settings.local.json
