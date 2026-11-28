@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors design/tokens.json (ground, board, yellow) for the launcher icon and window. -->
+    <color name="ground">#EEF1F7</color>
+    <color name="board">#16348A</color>
+</resources>
