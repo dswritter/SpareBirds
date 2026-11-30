@@ -1,0 +1,106 @@
+import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import Link from "next/link";
+import { Alfa_Slab_One, Hind } from "next/font/google";
+import "./globals.css";
+import { getViewer, avatarUrl } from "@/lib/session";
+import { getSupabaseConfig } from "@/lib/env";
+import { AppProvider } from "@/components/app-context";
+import { IconSprite, Icon } from "@/components/icons";
+import { TabBar, TopNav } from "@/components/nav";
+import { PostSlotButton, Resumer } from "@/components/slot-actions";
+import { Bell, type RealtimeAuth } from "@/components/live";
+import { Avatar } from "@/components/ui";
+
+// Alfa Slab One: only time-slot boards, the wordmark and big numbers. Hind: all UI.
+const alfa = Alfa_Slab_One({ weight: "400", subsets: ["latin"], variable: "--font-alfa", display: "swap" });
+const hind = Hind({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-hind", display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: "Slotwala · weekend and time-slot work near you", template: "%s · Slotwala" },
+  description: "Pick up a weekend or evening slot near you, or post one. Event staff, promotions, tuition and remote gigs.",
+};
+
+export const viewport: Viewport = { themeColor: "#16348A", width: "device-width", initialScale: 1 };
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page renders per request: the CSP nonce from src/proxy.ts and the session cookie both need it.
+  await connection();
+  const viewer = await getViewer();
+  const cfg = getSupabaseConfig();
+
+  let unread = 0;
+  let newApplicants = false;
+  let realtime: RealtimeAuth = null;
+  if (viewer.configured && viewer.user) {
+    const [{ count }, counts, { data: sess }] = await Promise.all([
+      viewer.supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+      viewer.supabase.rpc("my_slot_counts"),
+      viewer.supabase.auth.getSession(),
+    ]);
+    unread = count ?? 0;
+    newApplicants = (counts.data?.[0]?.new_applicants ?? 0) > 0;
+    if (cfg && sess.session) realtime = { url: cfg.url, anonKey: cfg.anonKey, accessToken: sess.session.access_token };
+  }
+
+  const p = viewer.profile;
+  const name = p ? (p.is_business ? (p.business_name ?? p.display_name) : p.display_name) : null;
+
+  return (
+    <html lang="en-IN" className={`${alfa.variable} ${hind.variable}`}>
+      <body>
+        <IconSprite />
+        <AppProvider
+          viewer={{
+            configured: viewer.configured,
+            signedIn: Boolean(viewer.user),
+            userId: viewer.user?.id ?? null,
+            isBusiness: Boolean(p?.is_business),
+            displayName: name,
+          }}
+        >
+          <header className="topbar">
+            <Link href="/" className="wordmark" aria-label="Slotwala home">
+              Slotwala
+            </Link>
+            <TopNav newApplicants={newApplicants} />
+            <div className="right">
+              <PostSlotButton />
+              {viewer.user ? (
+                <>
+                  <Bell auth={realtime} userId={viewer.user.id} initial={unread} />
+                  <Avatar id={viewer.user.id} name={name ?? "Me"} square={p?.is_business} src={avatarUrl(p?.avatar_path)} href="/profile" />
+                </>
+              ) : (
+                <Link href="/signin" className="btn btn-line btn-sm">
+                  Sign in
+                </Link>
+              )}
+            </div>
+          </header>
+          {!viewer.configured ? (
+            <div className="configbar" role="status">
+              <Icon name="alert" />
+              <span>
+                <b>Backend not configured.</b>{" "}
+                <span className="long">
+                  Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to <code>web/.env.local</code> to load real
+                  slots. Everything else still renders.
+                </span>
+                <span className="short">
+                  See <code>web/.env.example</code>.
+                </span>
+              </span>
+            </div>
+          ) : null}
+          <div className="page">{children}</div>
+          <TabBar />
+          <Suspense fallback={null}>
+            <Resumer />
+          </Suspense>
+        </AppProvider>
+      </body>
+    </html>
+  );
+}
