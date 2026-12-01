@@ -1,6 +1,6 @@
-# Slotwala
+# SpareBirds
 
-A marketplace for weekend and time-slot jobs. Anyone can pick up a slot or post one. Businesses can sign up to post only. India-first. "Slotwala" is a working name.
+A marketplace for weekend and time-slot jobs. Anyone can pick up a slot or post one. Businesses can sign up to post only. India-first. Live at [sparebirds.com](https://sparebirds.com).
 
 | Folder | What |
 |---|---|

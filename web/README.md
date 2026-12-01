@@ -1,4 +1,4 @@
-# Slotwala web
+# SpareBirds web
 
 Next.js 16 (App Router, TypeScript, Tailwind v4) on the shared Supabase backend (`../supabase`, contract in `../docs/contract.md`).
 

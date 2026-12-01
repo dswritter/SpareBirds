@@ -1,4 +1,4 @@
-# Slotwala for iOS
+# SpareBirds for iOS
 
 Native Swift 6 + SwiftUI app for iOS 17 and later. It uses Observation (`@Observable`) and `NavigationStack`, with supabase-swift for the backend. It follows `docs/contract.md` and `docs/product-rules.md`, and its visual reference is `mockups/a2-unified.html` (the "Mobile app" row).
 
@@ -11,14 +11,14 @@ brew install xcodegen
 cd ios && xcodegen generate
 ```
 ```bash
-open ios/Slotwala.xcodeproj
+open ios/SpareBirds.xcodeproj
 ```
 
-`project.yml` is the source of truth, and the generated `Slotwala.xcodeproj` is committed as well. After you change `project.yml`, re-run `xcodegen generate`.
+`project.yml` is the source of truth, and the generated `SpareBirds.xcodeproj` is committed as well. After you change `project.yml`, re-run `xcodegen generate`.
 
 Build and test from the command line:
 ```bash
-cd ios && xcodebuild test -project Slotwala.xcodeproj -scheme Slotwala -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+cd ios && xcodebuild test -project SpareBirds.xcodeproj -scheme SpareBirds -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
 ## Backend config
@@ -36,22 +36,22 @@ Optional settings:
 
 ## Design tokens
 
-`project.yml` references `../design/dist/SlotwalaTokens.swift` directly. There's no copy, so the sync step is just:
+`project.yml` references `../design/dist/SpareBirdsTokens.swift` directly. There's no copy, so the sync step is just:
 ```bash
 node design/build-tokens.mjs
 ```
 Re-run it after editing `design/tokens.json`, then rebuild.
 
-The fonts Alfa Slab One and Hind (SIL OFL; licences in `Slotwala/Resources/Fonts`) are bundled and registered under `UIAppFonts`.
+The fonts Alfa Slab One and Hind (SIL OFL; licences in `SpareBirds/Resources/Fonts`) are bundled and registered under `UIAppFonts`.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `Slotwala/Core` | `AppConfig`, the DTOs (`Models.swift`), the `SlotwalaService` protocol and the `LiveService` Supabase implementation, error-code → copy mapping, IST and en-IN formatting, the availability grid, `AppModel` (session, sign-in gate, pending action), location, Apple/Google helpers, and the push seam |
-| `Slotwala/Design` | Theme: fonts with Dynamic Type, boards, buttons, chips, the segmented control, cards |
-| `Slotwala/Features` | Auth (sign-in screen, gate sheet), Onboarding (preferences), Explore (swipe stack, detail), Post, MySlots (lists, posted detail with Realtime), Community, Profile (person and business) |
-| `Slotwala/App/PreviewFixtures.swift` | **DEBUG only.** Sample data for SwiftUI previews and screenshots. Release builds contain only `LiveService`. |
+| `SpareBirds/Core` | `AppConfig`, the DTOs (`Models.swift`), the `SpareBirdsService` protocol and the `LiveService` Supabase implementation, error-code → copy mapping, IST and en-IN formatting, the availability grid, `AppModel` (session, sign-in gate, pending action), location, Apple/Google helpers, and the push seam |
+| `SpareBirds/Design` | Theme: fonts with Dynamic Type, boards, buttons, chips, the segmented control, cards |
+| `SpareBirds/Features` | Auth (sign-in screen, gate sheet), Onboarding (preferences), Explore (swipe stack, detail), Post, MySlots (lists, posted detail with Realtime), Community, Profile (person and business) |
+| `SpareBirds/App/PreviewFixtures.swift` | **DEBUG only.** Sample data for SwiftUI previews and screenshots. Release builds contain only `LiveService`. |
 
 ## Screenshots
 

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Cache Components is off on purpose: every Slotwala page reads the Supabase
+// Cache Components is off on purpose: every SpareBirds page reads the Supabase
 // session cookie, and the nonce-based CSP in src/proxy.ts needs dynamic
 // rendering (a prerendered static shell can't carry a per-request nonce).
 const nextConfig: NextConfig = {

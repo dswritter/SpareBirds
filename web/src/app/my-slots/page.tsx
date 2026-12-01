@@ -482,7 +482,7 @@ async function PostedDetail({
 
   const personCell = (p: Person) => {
     const st = stats.get(p.id);
-    const sub = [p.home_area, st?.slots_done ? `${st.slots_done} done` : "New on Slotwala", p.skills?.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
+    const sub = [p.home_area, st?.slots_done ? `${st.slots_done} done` : "New on SpareBirds", p.skills?.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
     return (
       <Link className="person" href={`/u/${p.id}`}>
         <Avatar id={p.id} name={p.display_name} src={avatarUrl(p.avatar_path)} />

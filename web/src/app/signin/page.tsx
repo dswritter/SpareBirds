@@ -17,7 +17,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
   return (
     <div className="auth-wrap">
       <div className="auth-hero">
-        <span className="wordmark">Slotwala</span>
+        <span className="wordmark">SpareBirds</span>
         <p>Weekend and time-slot work near you. Pick up a slot, or post one.</p>
         <div className="boards" aria-hidden="true">
           <span className="board sm c-promo">SAT 10–2</span>

@@ -32,7 +32,7 @@ function layout(heading: string, lines: string[], cta: { label: string; href: st
     : "";
   return `<!doctype html><html><body style="margin:0;background:#EEF1F7;padding:24px 12px">
   <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden">
-    <div style="background:#16348A;padding:16px 20px;font:700 22px Georgia,serif;color:#FFC62B">Slotwala</div>
+    <div style="background:#16348A;padding:16px 20px;font:700 22px Georgia,serif;color:#FFC62B">SpareBirds</div>
     <div style="padding:20px">
       <h1 style="font:700 20px Arial,sans-serif;color:#11172A;margin:0 0 14px">${esc(heading)}</h1>
       ${board}

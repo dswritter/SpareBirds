@@ -18,7 +18,7 @@ const alfa = Alfa_Slab_One({ weight: "400", subsets: ["latin"], variable: "--fon
 const hind = Hind({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-hind", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Slotwala · weekend and time-slot work near you", template: "%s · Slotwala" },
+  title: { default: "SpareBirds · weekend and time-slot work near you", template: "%s · SpareBirds" },
   description: "Pick up a weekend or evening slot near you, or post one. Event staff, promotions, tuition and remote gigs.",
 };
 
@@ -61,8 +61,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }}
         >
           <header className="topbar">
-            <Link href="/" className="wordmark" aria-label="Slotwala home">
-              Slotwala
+            <Link href="/" className="wordmark" aria-label="SpareBirds home">
+              SpareBirds
             </Link>
             <TopNav newApplicants={newApplicants} />
             <div className="right">

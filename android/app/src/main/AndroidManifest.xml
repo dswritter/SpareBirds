@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
-        android:name=".SlotwalaApp"
+        android:name=".SpareBirdsApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -16,7 +16,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Slotwala">
+        android:theme="@style/Theme.SpareBirds">
 
         <activity
             android:name=".MainActivity"
@@ -27,12 +27,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Supabase auth redirects (email magic links, OAuth): slotwala://auth-callback -->
+            <!-- Supabase auth redirects (email magic links, OAuth): sparebirds://auth-callback -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="slotwala" android:host="auth-callback" />
+                <data android:scheme="sparebirds" android:host="auth-callback" />
             </intent-filter>
         </activity>
     </application>

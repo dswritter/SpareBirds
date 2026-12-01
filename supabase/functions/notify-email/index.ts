@@ -2,7 +2,7 @@
 // Triggered by a Database Webhook: table public.notifications, event INSERT, HTTP POST to this
 // function with header "x-webhook-secret: <NOTIFY_WEBHOOK_SECRET>".
 //
-// Env: RESEND_API_KEY, EMAIL_FROM (e.g. "Slotwala <hello@yourdomain>"), APP_URL,
+// Env: RESEND_API_KEY, EMAIL_FROM (e.g. "SpareBirds <hello@yourdomain>"), APP_URL,
 //      NOTIFY_WEBHOOK_SECRET, plus SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (provided by Supabase).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     name: profile?.display_name ?? "there",
     slot,
     payload: n.payload ?? {},
-    appUrl: Deno.env.get("APP_URL") ?? "https://slotwala.app",
+    appUrl: Deno.env.get("APP_URL") ?? "https://sparebirds.com",
   });
   if (!message) return json(200, { skipped: "kind_not_emailed" });
 

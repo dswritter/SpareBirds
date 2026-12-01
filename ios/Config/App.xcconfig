@@ -4,6 +4,6 @@ SUPABASE_URL =
 SUPABASE_ANON_KEY =
 GOOGLE_IOS_CLIENT_ID =
 GOOGLE_WEB_CLIENT_ID =
-GOOGLE_REVERSED_CLIENT_ID = app.slotwala.google-unset
+GOOGLE_REVERSED_CLIENT_ID = app.sparebirds.google-unset
 
 #include? "Secrets.xcconfig"

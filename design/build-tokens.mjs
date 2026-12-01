@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Generates platform token files from design/tokens.json:
 //   design/dist/tokens.css          -> web (CSS variables; Tailwind reads these)
-//   design/dist/SlotwalaTokens.kt   -> Android (Jetpack Compose)
-//   design/dist/SlotwalaTokens.swift-> iOS (SwiftUI)
+//   design/dist/SpareBirdsTokens.kt   -> Android (Jetpack Compose)
+//   design/dist/SpareBirdsTokens.swift-> iOS (SwiftUI)
 // Usage: node design/build-tokens.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -36,13 +36,13 @@ writeFileSync(join(out, "tokens.css"), css.join("\n"));
 // ---------- Kotlin (Compose)
 const kt = [
   `// ${header}`,
-  "package app.slotwala.design",
+  "package app.sparebirds.design",
   "",
   "import androidx.compose.ui.graphics.Color",
   "import androidx.compose.ui.unit.dp",
   "import androidx.compose.ui.unit.sp",
   "",
-  "object SlotwalaColors {",
+  "object SpareBirdsColors {",
   ...Object.entries(t.color).map(([k, v]) => `    val ${k} = Color(0xFF${hex(v.value)})`),
   "}",
   "",
@@ -52,15 +52,15 @@ const kt = [
     .join(",\n") + ";",
   "}",
   "",
-  "object SlotwalaRadius {",
+  "object SpareBirdsRadius {",
   ...Object.entries(t.radius).map(([k, v]) => `    val ${k} = ${v}.dp`),
   "}",
   "",
-  "object SlotwalaSpace {",
+  "object SpareBirdsSpace {",
   ...Object.entries(t.space).map(([k, v]) => `    val ${k} = ${v}.dp`),
   "}",
   "",
-  "object SlotwalaType {",
+  "object SpareBirdsType {",
   ...Object.entries(t.type).map(([k, v]) => `    val ${k}Size = ${v.size}.sp`),
   "}",
   "",
@@ -69,7 +69,7 @@ const kt = [
   "}",
   "",
 ];
-writeFileSync(join(out, "SlotwalaTokens.kt"), kt.join("\n"));
+writeFileSync(join(out, "SpareBirdsTokens.kt"), kt.join("\n"));
 
 // ---------- Swift (SwiftUI)
 const rgb = (h) => {
@@ -80,7 +80,7 @@ const sw = [
   `// ${header}`,
   "import SwiftUI",
   "",
-  "public enum SlotwalaColor {",
+  "public enum SpareBirdsColor {",
   ...Object.entries(t.color).map(([k, v]) => {
     const [r, g, b] = rgb(v.value).split(", ");
     return `    public static let ${k} = Color(red: ${r}, green: ${g}, blue: ${b})`;
@@ -115,11 +115,11 @@ const sw = [
   "    }",
   "}",
   "",
-  "public enum SlotwalaRadius {",
+  "public enum SpareBirdsRadius {",
   ...Object.entries(t.radius).map(([k, v]) => `    public static let ${k}: CGFloat = ${v}`),
   "}",
   "",
-  "public enum SlotwalaSpace {",
+  "public enum SpareBirdsSpace {",
   ...Object.entries(t.space).map(([k, v]) => `    public static let ${k}: CGFloat = ${v}`),
   "}",
   "",
@@ -127,12 +127,12 @@ const sw = [
   ...Object.entries(t.board.sizes).map(([k, v]) => `    public static let ${k}: CGFloat = ${v}`),
   "}",
   "",
-  "public enum SlotwalaFont {",
+  "public enum SpareBirdsFont {",
   `    public static let display = "${t.font.display.family.replaceAll(" ", "")}-Regular"`,
   `    public static let ui = "${t.font.ui.family}"`,
   "}",
   "",
 ];
-writeFileSync(join(out, "SlotwalaTokens.swift"), sw.join("\n"));
+writeFileSync(join(out, "SpareBirdsTokens.swift"), sw.join("\n"));
 
-console.log("tokens -> design/dist/{tokens.css, SlotwalaTokens.kt, SlotwalaTokens.swift}");
+console.log("tokens -> design/dist/{tokens.css, SpareBirdsTokens.kt, SpareBirdsTokens.swift}");

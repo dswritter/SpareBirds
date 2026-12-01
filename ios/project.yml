@@ -1,4 +1,4 @@
-name: Slotwala
+name: SpareBirds
 options:
   bundleIdPrefix: app
   deploymentTarget:
@@ -21,30 +21,30 @@ packages:
     url: https://github.com/google/GoogleSignIn-iOS
     from: 8.0.0
 targets:
-  Slotwala:
+  SpareBirds:
     type: application
     platform: iOS
     configFiles:
       Debug: Config/App.xcconfig
       Release: Config/App.xcconfig
     sources:
-      - path: Slotwala
+      - path: SpareBirds
       # Generated design tokens, referenced in place. Re-run `node design/build-tokens.mjs` after editing tokens.json.
-      - path: ../design/dist/SlotwalaTokens.swift
-        group: Slotwala/Design
+      - path: ../design/dist/SpareBirdsTokens.swift
+        group: SpareBirds/Design
     dependencies:
       - package: Supabase
         product: Supabase
       - package: GoogleSignIn
         product: GoogleSignIn
     entitlements:
-      path: Slotwala/Slotwala.entitlements
+      path: SpareBirds/SpareBirds.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
     info:
-      path: Slotwala/Info.plist
+      path: SpareBirds/Info.plist
       properties:
-        CFBundleDisplayName: Slotwala
+        CFBundleDisplayName: SpareBirds
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
@@ -53,7 +53,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIApplicationSupportsIndirectInputEvents: true
         ITSAppUsesNonExemptEncryption: false
-        NSLocationWhenInUseUsageDescription: Slotwala uses your location only to show slots near you. You can pick a city instead.
+        NSLocationWhenInUseUsageDescription: SpareBirds uses your location only to show slots near you. You can pick a city instead.
         UIAppFonts:
           - AlfaSlabOne-Regular.ttf
           - Hind-Regular.ttf
@@ -66,35 +66,35 @@ targets:
         GIDClientID: $(GOOGLE_IOS_CLIENT_ID)
         GIDServerClientID: $(GOOGLE_WEB_CLIENT_ID)
         CFBundleURLTypes:
-          - CFBundleURLName: app.slotwala.auth
-            CFBundleURLSchemes: [slotwala]
-          - CFBundleURLName: app.slotwala.google
+          - CFBundleURLName: app.sparebirds.auth
+            CFBundleURLSchemes: [sparebirds]
+          - CFBundleURLName: app.sparebirds.google
             CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.slotwala
+        PRODUCT_BUNDLE_IDENTIFIER: app.sparebirds
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: YES
         GENERATE_INFOPLIST_FILE: NO
-  SlotwalaTests:
+  SpareBirdsTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [SlotwalaTests]
+    sources: [SpareBirdsTests]
     dependencies:
-      - target: Slotwala
+      - target: SpareBirds
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: app.slotwala.tests
+        PRODUCT_BUNDLE_IDENTIFIER: app.sparebirds.tests
 schemes:
-  Slotwala:
+  SpareBirds:
     build:
       targets:
-        Slotwala: all
-        SlotwalaTests: [test]
+        SpareBirds: all
+        SpareBirdsTests: [test]
     test:
-      targets: [SlotwalaTests]
+      targets: [SpareBirdsTests]
       gatherCoverageData: false
     run:
       config: Debug

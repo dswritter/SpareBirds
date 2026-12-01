@@ -1,4 +1,4 @@
-# Slotwala API contract
+# SpareBirds API contract
 
 This is the one contract shared by **web (Next.js)**, **Android (Kotlin)** and **iOS (Swift)**. Every client talks to the same Supabase project:
 

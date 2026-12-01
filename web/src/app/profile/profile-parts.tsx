@@ -69,7 +69,7 @@ export function ProfileTop({ p, userId, isSelf }: { p: Tables<"profiles">; userI
       <div style={{ minWidth: 0 }}>
         <h1>{name}</h1>
         <p>
-          {[place || null, p.is_business ? "business account" : `on Slotwala since ${monthYear(p.created_at)}`].filter(Boolean).join(" · ")}
+          {[place || null, p.is_business ? "business account" : `on SpareBirds since ${monthYear(p.created_at)}`].filter(Boolean).join(" · ")}
         </p>
         {p.id_verified ? <Verified label={p.is_business ? "Business verified" : "ID verified"} /> : null}
       </div>

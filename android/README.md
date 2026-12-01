@@ -1,6 +1,6 @@
-# Slotwala for Android
+# SpareBirds for Android
 
-The native app: Kotlin, Jetpack Compose (Material 3, themed entirely with Slotwala tokens), Hilt, Navigation Compose and supabase-kt (auth, postgrest, storage, realtime) on the Ktor OkHttp engine. It uses minSdk 26 and compiles and targets API 37 (Android 17; compileSdk 37.2 because Compose 1.13 needs it). The application id is `app.slotwala`.
+The native app: Kotlin, Jetpack Compose (Material 3, themed entirely with SpareBirds tokens), Hilt, Navigation Compose and supabase-kt (auth, postgrest, storage, realtime) on the Ktor OkHttp engine. It uses minSdk 26 and compiles and targets API 37 (Android 17; compileSdk 37.2 because Compose 1.13 needs it). The application id is `app.sparebirds`.
 
 The app builds against `docs/contract.md` and `docs/product-rules.md`. The visual reference is the "Mobile app" row in `mockups/a2-unified.html`.
 
@@ -22,11 +22,11 @@ Fill in `sdk.dir`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`. `local.properties` is
 
 - **Without a URL or key, the app still launches.** It opens on a "Backend not configured" screen. "Look around anyway" enters the app, and each data screen then shows the same notice.
 - **Google sign-in** also needs `GOOGLE_WEB_CLIENT_ID`: the *Web* OAuth client id configured on Supabase's Google provider. The app's SHA-1 must be registered on an Android OAuth client in the same Google Cloud project. Until then the Google button says it isn't set up.
-- **Auth redirects** use `slotwala://auth-callback`. Add it to Supabase → Authentication → URL configuration.
+- **Auth redirects** use `sparebirds://auth-callback`. Add it to Supabase → Authentication → URL configuration.
 
 ### Design tokens
 
-`app/src/main/java/app/slotwala/design/SlotwalaTokens.kt` is a copy of `design/dist/SlotwalaTokens.kt`. After editing `design/tokens.json`:
+`app/src/main/java/app/sparebirds/design/SpareBirdsTokens.kt` is a copy of `design/dist/SpareBirdsTokens.kt`. After editing `design/tokens.json`:
 
 ```bash
 node ../design/build-tokens.mjs && ./gradlew :app:syncDesignTokens
@@ -39,7 +39,7 @@ node ../design/build-tokens.mjs && ./gradlew :app:syncDesignTokens
 Before a Supabase project exists, the debug build's "Backend not configured" screen has a "Preview screens with sample data" button. It renders each screen's stateless composable with synthetic UI state, so the screens can be compared with the mockup. You can also open one preview directly:
 
 ```bash
-adb shell am start -S -n app.slotwala/.MainActivity --ei preview 3
+adb shell am start -S -n app.sparebirds/.MainActivity --ei preview 3
 ```
 
 Indices follow the gallery list: 0 sign-up, 1 and 2 preferences, 3 Explore, 4 gate, 5 Post, 6 My slots, 7 posted detail, 8 Community, 9 person profile, 10 business profile, 11 slot detail.

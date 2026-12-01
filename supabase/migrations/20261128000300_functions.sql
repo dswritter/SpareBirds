@@ -1,4 +1,4 @@
--- Slotwala RPC surface. Web (supabase-js), Android (supabase-kt) and iOS (supabase-swift)
+-- SpareBirds RPC surface. Web (supabase-js), Android (supabase-kt) and iOS (supabase-swift)
 -- all call these through PostgREST: POST /rest/v1/rpc/<name>.
 --
 -- Errors are raised with SQLSTATE 'P0001' and a stable machine code as the message
@@ -501,5 +501,5 @@ grant execute on function public.my_slot_counts() to anon, authenticated;
 
 -- ---------------------------------------------------------------- cron (hosted Supabase ships pg_cron)
 create extension if not exists pg_cron;
-select cron.schedule('slotwala-lock-due-slots', '*/10 * * * *', $$select public.lock_due_slots()$$);
-select cron.schedule('slotwala-queue-reminders', '*/15 * * * *', $$select public.queue_reminders()$$);
+select cron.schedule('sparebirds-lock-due-slots', '*/10 * * * *', $$select public.lock_due_slots()$$);
+select cron.schedule('sparebirds-queue-reminders', '*/15 * * * *', $$select public.queue_reminders()$$);

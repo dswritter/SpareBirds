@@ -25,7 +25,7 @@ Docker isn't installed on the dev machine, so we develop against a **hosted Supa
 - **Hooks → Send SMS hook:** set it to HTTPS, pointing at `https://<ref>.supabase.co/functions/v1/send-sms-hook`. Copy the generated secret into `SEND_SMS_HOOK_SECRET`.
 - **SMTP:** use Resend (`smtp.resend.com`, port 465, user `resend`, password = your Resend API key). The sender must be on a domain verified in Resend.
 - **Test OTPs:** add `919999900001`–`919999900013` with a fixed code so you can sign in as the seeded accounts.
-- **URL configuration:** add the web app URL and the mobile deep-link schemes (`slotwala://auth-callback`).
+- **URL configuration:** add the web app URL and the mobile deep-link schemes (`sparebirds://auth-callback`).
 
 ## 3. Edge Functions
 ```bash

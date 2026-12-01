@@ -20,14 +20,14 @@ fun localProp(name: String): String =
 fun String.asBuildConfigString(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
-    namespace = "app.slotwala"
+    namespace = "app.sparebirds"
     // Android 17 QPR (37.2): required by Compose 1.13 / the 2026.11 BOM.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "app.slotwala"
+        applicationId = "app.sparebirds"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -76,28 +76,28 @@ kotlin {
 }
 
 // ---------------------------------------------------------------- design tokens
-// design/tokens.json -> `node design/build-tokens.mjs` -> design/dist/SlotwalaTokens.kt.
+// design/tokens.json -> `node design/build-tokens.mjs` -> design/dist/SpareBirdsTokens.kt.
 // `./gradlew :app:syncDesignTokens` copies the generated file into this module;
 // every build checks the copy is current, so it can't drift silently.
-val tokensSource = rootProject.layout.projectDirectory.file("../design/dist/SlotwalaTokens.kt")
-val tokensTargetDir = layout.projectDirectory.dir("src/main/java/app/slotwala/design")
+val tokensSource = rootProject.layout.projectDirectory.file("../design/dist/SpareBirdsTokens.kt")
+val tokensTargetDir = layout.projectDirectory.dir("src/main/java/app/sparebirds/design")
 
 tasks.register<Copy>("syncDesignTokens") {
-    group = "slotwala"
-    description = "Copy design/dist/SlotwalaTokens.kt into the app module (run node design/build-tokens.mjs first)."
+    group = "sparebirds"
+    description = "Copy design/dist/SpareBirdsTokens.kt into the app module (run node design/build-tokens.mjs first)."
     from(tokensSource)
     into(tokensTargetDir)
 }
 
 val checkDesignTokens = tasks.register("checkDesignTokens") {
     group = "verification"
-    description = "Fail if the app's SlotwalaTokens.kt differs from design/dist."
+    description = "Fail if the app's SpareBirdsTokens.kt differs from design/dist."
     val src = tokensSource.asFile
-    val dst = tokensTargetDir.file("SlotwalaTokens.kt").asFile
+    val dst = tokensTargetDir.file("SpareBirdsTokens.kt").asFile
     inputs.files(src, dst).optional()
     doLast {
         if (src.exists() && (!dst.exists() || src.readText() != dst.readText())) {
-            throw GradleException("SlotwalaTokens.kt is out of date. Run: node design/build-tokens.mjs && ./gradlew :app:syncDesignTokens")
+            throw GradleException("SpareBirdsTokens.kt is out of date. Run: node design/build-tokens.mjs && ./gradlew :app:syncDesignTokens")
         }
     }
 }

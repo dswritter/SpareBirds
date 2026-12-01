@@ -68,7 +68,7 @@ export function BookButton({
   );
 }
 
-const SAVED_KEY = "slotwala.savedSlots";
+const SAVED_KEY = "sparebirds.savedSlots";
 function readSaved(): string[] {
   try {
     return JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]");

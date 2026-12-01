@@ -1,4 +1,4 @@
--- Slotwala core schema
+-- SpareBirds core schema
 -- One account type for everyone. `is_business` accounts can only post.
 -- Money is stored as whole rupees (integer). Times are timestamptz (UTC); clients render in Asia/Kolkata.
 
