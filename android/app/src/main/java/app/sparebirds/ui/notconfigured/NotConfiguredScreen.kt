@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import app.sparebirds.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -38,6 +42,7 @@ fun NotConfiguredScreen(onLookAround: () -> Unit, onGallery: (() -> Unit)?) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(24.dp))
+        Image(painterResource(R.drawable.logo_mark_on_dark), contentDescription = null, modifier = Modifier.size(72.dp))
         Wordmark(size = 34.sp)
         Text("Backend not configured", Modifier.semantics { heading() }, color = C.surface, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp)
         Text(

@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import app.sparebirds.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -57,6 +61,8 @@ fun AuthScreen(state: AuthUiState, actions: AuthActions, onSkip: () -> Unit) {
             Modifier.fillMaxWidth().background(C.board).windowInsetsPadding(WindowInsets.statusBars)
                 .padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 46.dp)
         ) {
+            Image(painterResource(R.drawable.logo_mark_on_dark), contentDescription = null, modifier = Modifier.size(72.dp))
+            Spacer(Modifier.height(6.dp))
             Wordmark(size = 34.sp)
             Spacer(Modifier.height(10.dp))
             Text(

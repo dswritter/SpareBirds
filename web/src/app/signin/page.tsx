@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/session";
@@ -17,6 +18,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
   return (
     <div className="auth-wrap">
       <div className="auth-hero">
+        <Image src="/brand/logo-mark-on-dark.svg" alt="" width={96} height={96} priority unoptimized className="auth-mark" />
         <span className="wordmark">SpareBirds</span>
         <p>Weekend and time-slot work near you. Pick up a slot, or post one.</p>
         <div className="boards" aria-hidden="true">

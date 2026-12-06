@@ -33,6 +33,8 @@ struct SignInScreen: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Image("LogoMarkOnDark").resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
+                .padding(.bottom, 6)
             Wordmark(size: 34)
             Text("Weekend and time-slot work near you. Pick up a slot, or post one.")
                 .font(Typeface.hind(16)).foregroundStyle(Palette.onBoardSoft)

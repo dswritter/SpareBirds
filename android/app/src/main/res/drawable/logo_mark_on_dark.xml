@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SpareBirds mark for dark (signboard blue) backgrounds. From docs/brand/ic_launcher_foreground.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp" android:height="128dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <path android:strokeColor="#0D2265" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M33 83a34 34 0 1 0 68 0a34 34 0 1 0 -68 0Z" />
+    <path android:strokeColor="#FFC62B" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M30 80a34 34 0 1 0 68 0a34 34 0 1 0 -68 0Z" />
+    <path android:fillColor="#2A4AA6" android:pathData="M64 80L42.35 67.5A25 25 0 0 1 85.65 67.5Z" />
+    <path android:fillColor="#FFC62B" android:pathData="M85.8 80a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z" />
+    <path android:fillColor="#FFC62B" android:pathData="M61.8 104a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z" />
+    <path android:fillColor="#FFC62B" android:pathData="M37.8 80a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z" />
+    <path android:strokeColor="#FFC62B" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M64 80L47.55 70.5M64 80L83.05 69" />
+    <path android:fillColor="#0D2265" android:pathData="M59 80a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" />
+    <group android:translateX="48.42" android:translateY="10.02" android:scaleX="0.82" android:scaleY="0.82">
+        <path android:fillColor="#FFC62B" android:pathData="M9 19L-6 13L2 30Z" />
+        <path android:fillColor="#FFC62B" android:pathData="M5.5 22a13.5 13.5 0 1 0 27 0a13.5 13.5 0 1 0 -27 0Z" />
+        <path android:fillColor="#FFC62B" android:pathData="M22.5 11.5a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0Z" />
+        <path android:fillColor="#FFC62B" android:pathData="M38.5 8L47 12.5L38.5 16Z" />
+        <path android:strokeColor="#E9A800" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M9.5 21Q17 31 28 24" />
+        <path android:fillColor="#0D2265" android:pathData="M30.8 10.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z" />
+        <path android:strokeColor="#0D2265" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M16 35V39M23 35V39" />
+    </group>
+</vector>

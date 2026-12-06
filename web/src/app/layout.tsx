@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
+import Image from "next/image";
 import { Alfa_Slab_One, Hind } from "next/font/google";
 import "./globals.css";
 import { getViewer, avatarUrl } from "@/lib/session";
@@ -18,6 +19,7 @@ const alfa = Alfa_Slab_One({ weight: "400", subsets: ["latin"], variable: "--fon
 const hind = Hind({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-hind", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sparebirds.com"),
   title: { default: "SpareBirds · weekend and time-slot work near you", template: "%s · SpareBirds" },
   description: "Pick up a weekend or evening slot near you, or post one. Event staff, promotions, tuition and remote gigs.",
 };
@@ -62,7 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           <header className="topbar">
             <Link href="/" className="wordmark" aria-label="SpareBirds home">
-              SpareBirds
+              <Image src="/brand/logo-horizontal-on-dark.svg" alt="SpareBirds" width={167} height={40} priority unoptimized />
             </Link>
             <TopNav newApplicants={newApplicants} />
             <div className="right">
