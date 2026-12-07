@@ -18,6 +18,18 @@
       "enabled": true,
       "enable_confirmations": true
     },
+    // Sign-in and account emails go through Resend (sparebirds.com is verified there).
+    "email": {
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.resend.com",
+        "port": 465,
+        "user": "resend",
+        "pass": "env(RESEND_API_KEY)",
+        "admin_email": "chirp@sparebirds.com",
+        "sender_name": "SpareBirds"
+      }
+    },
     "hook": {
       "send_sms": {
         "enabled": true,
