@@ -7,13 +7,13 @@ import { Icon } from "@/components/icons";
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-export function TopNav({ newApplicants }: { newApplicants: boolean }) {
+export function TopNav({ newApplicants, unreadMessages }: { newApplicants: boolean; unreadMessages: boolean }) {
   const pathname = usePathname();
   const links = [
     { href: "/", label: "Explore" },
     { href: "/my-slots", label: "My slots", dot: newApplicants },
     { href: "/community", label: "Community" },
-    { href: "/messages", label: "Messages" },
+    { href: "/messages", label: "Messages", dot: unreadMessages },
   ];
   return (
     <nav className="topnav" aria-label="Main">

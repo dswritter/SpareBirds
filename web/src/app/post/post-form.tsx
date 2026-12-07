@@ -6,9 +6,10 @@ import { createSlot } from "@/app/actions";
 import { useApp } from "@/components/app-context";
 import { Board } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import { SlotTimePicker } from "./slot-time";
 import { LocationInput, type PlaceValue } from "@/components/location-input";
 import { CATEGORIES, CATEGORY_SHORT, type Category } from "@/lib/categories";
-import { durationLabel, inr, istDateKey, istStartOfDay, istToUtcIso, istWeekdayIndex } from "@/lib/format";
+import { inr, istDateKey, istStartOfDay, istToUtcIso, istWeekdayIndex } from "@/lib/format";
 import type { Enums } from "@/lib/database.types";
 
 function nextSaturday() {
@@ -135,23 +136,7 @@ export function PostForm({
                 ))}
               </div>
             </div>
-            <div className="row3">
-              <div className="field">
-                <label htmlFor="p-date">Date</label>
-                <input id="p-date" className="input" type="date" required min={istDateKey(new Date())} value={date} onChange={(e) => setDate(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="p-from">From</label>
-                <input id="p-from" className="input" type="time" required step={900} value={from} onChange={(e) => setFrom(e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="p-to">To</label>
-                <input id="p-to" className="input" type="time" required step={900} value={to} onChange={(e) => setTo(e.target.value)} />
-              </div>
-            </div>
-            <p className="hint" style={{ marginTop: -8, marginBottom: 14 }}>
-              Times are in IST.{startsAt && endsAt ? ` ${durationLabel(startsAt, endsAt)}.` : ""}
-            </p>
+            <SlotTimePicker value={{ date, from, to }} onChange={(v) => { setDate(v.date); setFrom(v.from); setTo(v.to); }} />
             <div className="row2">
               <div className="field">
                 <span className="lab" id="p-seats">

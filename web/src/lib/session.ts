@@ -11,7 +11,7 @@ export type Viewer =
   | {
       configured: true;
       supabase: Supa;
-      user: { id: string; phone?: string; email?: string; created_at: string };
+      user: { id: string; phone?: string; email?: string };
       profile: Profile | null;
     };
 
@@ -19,19 +19,21 @@ export type Viewer =
 export const getViewer = cache(async (): Promise<Viewer> => {
   const supabase = await getSupabase();
   if (!supabase) return { configured: false, supabase: null, user: null, profile: null };
-  let user = null;
+  // getClaims verifies the JWT locally against the project's signing keys (cached), so there is no
+  // round trip to the auth server on every page. src/proxy.ts has already refreshed an expired session.
+  let claims: { sub?: string; phone?: string; email?: string } | null = null;
   try {
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    const { data } = await supabase.auth.getClaims();
+    claims = data?.claims ?? null;
   } catch {
-    user = null;
+    claims = null;
   }
-  if (!user) return { configured: true, supabase, user: null, profile: null };
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (!claims?.sub) return { configured: true, supabase, user: null, profile: null };
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", claims.sub).maybeSingle();
   return {
     configured: true,
     supabase,
-    user: { id: user.id, phone: user.phone, email: user.email, created_at: user.created_at },
+    user: { id: claims.sub, phone: claims.phone || undefined, email: claims.email || undefined },
     profile: profile ?? null,
   };
 });

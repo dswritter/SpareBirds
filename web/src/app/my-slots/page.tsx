@@ -383,6 +383,10 @@ async function AppliedDetail({
         <p className="hint">The exact address appears here once you&apos;re confirmed.</p>
       ) : null}
       <div className="foot-actions" style={{ marginTop: 8 }}>
+        <Link href={`/messages?t=${row.id}`} className="btn btn-ghost">
+          <Icon name="msg" />
+          Message {poster}
+        </Link>
         {["applied", "confirmed", "waitlisted"].includes(row.status) && !started ? (
           <ActButton
             action={withdrawApplication.bind(null, row.id)}
@@ -590,6 +594,9 @@ async function PostedDetail({
                     <td className="c-act">
                       {!started && !closed ? (
                         <div className="rowact">
+                          <Link href={`/messages?t=${a.id}`} className="btn btn-ghost btn-sm">
+                            Message
+                          </Link>
                           <ActButton action={confirmApplicant.bind(null, a.id)} className="btn btn-primary btn-sm" okText={`${shortName(a.applicant!.display_name)} is confirmed.`} pendingText="Confirming…">
                             Confirm
                           </ActButton>
@@ -635,6 +642,9 @@ async function PostedDetail({
                           <AttendanceControls applicationId={a.id} name={name} />
                         ) : a.status === "confirmed" ? (
                           <div className="rowact">
+                            <Link href={`/messages?t=${a.id}`} className="btn btn-ghost btn-sm">
+                              Message
+                            </Link>
                             <ActButton
                               action={declineApplicant.bind(null, a.id)}
                               className="btn btn-ghost btn-sm"

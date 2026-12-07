@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { LOC_COOKIE, parseSavedLocation } from "@/lib/saved-location";
 import { getViewer } from "@/lib/session";
 import { Icon } from "@/components/icons";
 import { NotConfigured, LoadError } from "@/components/ui";
@@ -19,7 +21,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/">) {
     const { data } = await viewer.supabase.from("preferences").select("scope, radius_km, categories, women_safe_first").maybeSingle();
     prefs = data;
   }
-  const q = parseExplore(sp, prefs, viewer.profile?.city ?? null);
+  const saved = parseSavedLocation((await cookies()).get(LOC_COOKIE)?.value);
+  const q = parseExplore(sp, prefs, viewer.profile?.city ?? null, saved);
 
   let slots: NearbySlot[] = [];
   let loadError: string | null = null;

@@ -28,6 +28,7 @@ export function parseExplore(
   sp: SP,
   prefs: { scope: Scope; radius_km: number; categories: Category[] } | null,
   city: string | null,
+  saved: { lat: number; lng: number; area: string; city: string } | null = null,
 ): ExploreQuery {
   const scopeRaw = one(sp.scope);
   const scope: Scope = scopeRaw === "nearby" || scopeRaw === "city" || scopeRaw === "remote" ? scopeRaw : (prefs?.scope ?? "nearby");
@@ -48,10 +49,10 @@ export function parseExplore(
     when,
     cats,
     verified: one(sp.verified) === "1",
-    lat: hasLoc ? lat : DEFAULT_PLACE.lat,
-    lng: hasLoc ? lng : DEFAULT_PLACE.lng,
-    place: hasLoc ? (one(sp.place)?.slice(0, 60) ?? "Near you") : DEFAULT_PLACE.place,
-    city: city ?? DEFAULT_PLACE.city,
+    lat: hasLoc ? lat : (saved?.lat ?? DEFAULT_PLACE.lat),
+    lng: hasLoc ? lng : (saved?.lng ?? DEFAULT_PLACE.lng),
+    place: hasLoc ? (one(sp.place)?.slice(0, 60) ?? "Near you") : saved ? saved.area || saved.city || "Near you" : DEFAULT_PLACE.place,
+    city: city ?? (saved?.city || DEFAULT_PLACE.city),
     slot: slot && /^[0-9a-f-]{36}$/i.test(slot) ? slot : null,
   };
 }

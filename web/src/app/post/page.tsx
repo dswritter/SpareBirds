@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { LOC_COOKIE, parseSavedLocation } from "@/lib/saved-location";
 import { getViewer } from "@/lib/session";
 import { NotConfigured } from "@/components/ui";
 import { SignInForm } from "@/components/sign-in-form";
@@ -35,10 +37,11 @@ export default async function PostPage() {
       </div>
     );
   }
+  const saved = parseSavedLocation((await cookies()).get(LOC_COOKIE)?.value);
   return (
     <div className="post-grid">
       <PostForm
-        defaults={{ city: viewer.profile?.city ?? "Bengaluru", area: viewer.profile?.home_area ?? "" }}
+        defaults={{ city: viewer.profile?.city || saved?.city || "Bengaluru", area: viewer.profile?.home_area || saved?.area || "" }}
         posterName={viewer.profile?.is_business ? (viewer.profile.business_name ?? viewer.profile.display_name) : viewer.profile?.display_name}
       />
     </div>

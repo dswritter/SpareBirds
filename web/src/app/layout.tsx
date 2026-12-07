@@ -13,6 +13,8 @@ import { TabBar, TopNav } from "@/components/nav";
 import { PostSlotButton, Resumer } from "@/components/slot-actions";
 import { Bell, type RealtimeAuth } from "@/components/live";
 import { Avatar } from "@/components/ui";
+import { RouteProgress } from "@/components/route-progress";
+import { AutoLocate } from "@/components/auto-locate";
 
 // Alfa Slab One: only time-slot boards, the wordmark and big numbers. Hind: all UI.
 const alfa = Alfa_Slab_One({ weight: "400", subsets: ["latin"], variable: "--font-alfa", display: "swap" });
@@ -33,15 +35,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const cfg = getSupabaseConfig();
 
   let unread = 0;
+  let unreadMsgs = 0;
   let newApplicants = false;
   let realtime: RealtimeAuth = null;
   if (viewer.configured && viewer.user) {
-    const [{ count }, counts, { data: sess }] = await Promise.all([
+    const [{ count }, counts, { data: sess }, msgs] = await Promise.all([
       viewer.supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
       viewer.supabase.rpc("my_slot_counts"),
       viewer.supabase.auth.getSession(),
+      viewer.supabase.rpc("unread_message_count"),
     ]);
     unread = count ?? 0;
+    unreadMsgs = typeof msgs.data === "number" ? msgs.data : 0;
     newApplicants = (counts.data?.[0]?.new_applicants ?? 0) > 0;
     if (cfg && sess.session) realtime = { url: cfg.url, anonKey: cfg.anonKey, accessToken: sess.session.access_token };
   }
@@ -62,15 +67,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             displayName: name,
           }}
         >
+          <Suspense fallback={null}>
+            <RouteProgress />
+          </Suspense>
           <header className="topbar">
             <Link href="/" className="wordmark" aria-label="SpareBirds home">
               <Image src="/brand/logo-horizontal-on-dark.svg" alt="SpareBirds" width={167} height={40} priority unoptimized />
             </Link>
-            <TopNav newApplicants={newApplicants} />
+            <TopNav newApplicants={newApplicants} unreadMessages={unreadMsgs > 0} />
             <div className="right">
               <PostSlotButton />
               {viewer.user ? (
                 <>
+                  <Link href="/messages" className="bell msgbtn" aria-label={unreadMsgs ? `Messages, ${unreadMsgs} unread` : "Messages"}>
+                    <Icon name="msg" />
+                    {unreadMsgs ? <b>{unreadMsgs > 9 ? "9+" : unreadMsgs}</b> : null}
+                  </Link>
                   <Bell auth={realtime} userId={viewer.user.id} initial={unread} />
                   <Avatar id={viewer.user.id} name={name ?? "Me"} square={p?.is_business} src={avatarUrl(p?.avatar_path)} href="/profile" />
                 </>
@@ -103,6 +115,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/terms">Terms</Link>
             <a href="mailto:chirp@sparebirds.com">Contact</a>
           </footer>
+          <AutoLocate hasPlace={Boolean(p?.city || p?.home_area)} />
           <TabBar />
           <Suspense fallback={null}>
             <Resumer />

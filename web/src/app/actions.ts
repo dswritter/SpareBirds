@@ -371,6 +371,67 @@ export async function updateProfile(form: FormData): Promise<ActionResult> {
   return { ok: true };
 }
 
+// ------------------------------------------------------------------ messages
+
+export type ChatMessage = { id: string; application_id: string; sender_id: string; body: string; created_at: string };
+
+export async function sendMessage(applicationId: string, body: string): Promise<ActionResult<{ message: ChatMessage }>> {
+  const { supabase, uid } = await client();
+  if (!supabase) return NOT_CONFIGURED;
+  if (!uid) return fail("AUTH_REQUIRED");
+  if (!isUuid(applicationId)) return fail("APPLICATION_NOT_FOUND");
+  const { data, error } = await supabase.rpc("send_message", { p_application_id: applicationId, p_body: body });
+  if (error || !data) return fail(error ?? "UNKNOWN");
+  return { ok: true, data: { message: data as ChatMessage } };
+}
+
+export async function markThreadRead(applicationId: string): Promise<ActionResult> {
+  const { supabase, uid } = await client();
+  if (!supabase || !uid || !isUuid(applicationId)) return { ok: true };
+  await supabase.rpc("mark_thread_read", { p_application_id: applicationId });
+  revalidatePath("/messages", "layout");
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ location
+
+/**
+ * Turns the browser's coordinates into a locality + city (OpenStreetMap Nominatim) and, for a signed-in user whose
+ * profile has no city or area yet, fills only the empty fields. Coordinates are sent to Nominatim and nowhere else.
+ */
+export async function saveLocation(input: { lat: number; lng: number }): Promise<ActionResult<{ area: string; city: string }>> {
+  const { lat, lng } = input;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return fail("INVALID_STATE");
+  let area = "";
+  let city = "";
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=en&lat=${lat.toFixed(5)}&lon=${lng.toFixed(5)}`;
+    const res = await fetch(url, { headers: { "user-agent": "SpareBirds/1.0 (https://sparebirds.com)" }, signal: AbortSignal.timeout(4000), cache: "no-store" });
+    if (res.ok) {
+      const a = ((await res.json()) as { address?: Record<string, string> }).address ?? {};
+      area = a.suburb ?? a.neighbourhood ?? a.city_district ?? a.quarter ?? a.village ?? "";
+      city = a.city ?? a.town ?? a.state_district ?? a.county ?? "";
+    }
+  } catch {
+    // Lookup is best effort: Explore still works from the coordinates.
+  }
+  area = area.slice(0, 120);
+  city = city.replace(/ district$/i, "").slice(0, 80);
+
+  const { supabase, uid } = await client();
+  if (supabase && uid && (area || city)) {
+    const { data: me } = await supabase.from("profiles").select("city, home_area").eq("id", uid).maybeSingle();
+    const patch: { city?: string; home_area?: string } = {};
+    if (me && !me.city && city) patch.city = city;
+    if (me && !me.home_area && area) patch.home_area = area;
+    if (Object.keys(patch).length) {
+      await supabase.from("profiles").update(patch).eq("id", uid);
+      revalidatePath("/", "layout");
+    }
+  }
+  return { ok: true, data: { area, city } };
+}
+
 // ------------------------------------------------------------------ community
 
 export async function createPost(input: {

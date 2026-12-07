@@ -336,6 +336,12 @@ export type Database = {
           },
         ];
       };
+      messages: {
+        Row: { id: string; application_id: string; sender_id: string; body: string; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -427,6 +433,31 @@ export type Database = {
       my_earnings: {
         Args: { p_from: string; p_to: string };
         Returns: { earned: number; earned_slots: number; awaiting: number; paid_out: number; expected: number }[];
+      };
+      send_message: {
+        Args: { p_application_id: string; p_body: string };
+        Returns: { id: string; application_id: string; sender_id: string; body: string; created_at: string };
+      };
+      mark_thread_read: { Args: { p_application_id: string }; Returns: undefined };
+      unread_message_count: { Args: Record<PropertyKey, never>; Returns: number };
+      my_threads: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          application_id: string;
+          slot_id: string;
+          slot_title: string;
+          slot_starts_at: string;
+          status: "applied" | "confirmed" | "waitlisted" | "declined" | "withdrawn" | "late_cancel" | "completed" | "no_show";
+          other_id: string;
+          other_name: string;
+          other_is_business: boolean;
+          other_avatar: string | null;
+          last_body: string | null;
+          last_at: string | null;
+          last_sender_id: string | null;
+          unread: number;
+          i_am_poster: boolean;
+        }[];
       };
       my_slot_counts: {
         Args: Record<PropertyKey, never>;

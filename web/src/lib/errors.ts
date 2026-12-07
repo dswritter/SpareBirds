@@ -21,6 +21,10 @@ export const ERROR_COPY: Record<string, string> = {
   INVALID_STATE: "That's already been handled. Refresh to see the latest.",
   ATTENDANCE_LOCKED: "Attendance for this slot is locked now.",
   REVIEW_NOT_ALLOWED: "You can only review people from a completed slot together.",
+  MESSAGE_EMPTY: "Write a message first.",
+  MESSAGE_TOO_LONG: "Keep messages under 1,000 characters.",
+  THREAD_CLOSED: "This conversation is closed because the booking ended.",
+  RATE_LIMITED: "You're sending messages too fast. Wait a moment.",
   BACKEND_NOT_CONFIGURED: "The backend isn't configured yet.",
 };
 

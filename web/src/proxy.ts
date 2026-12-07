@@ -60,9 +60,9 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    // Validates the JWT with the auth server and refreshes it when needed.
+    // Verifies the JWT locally and refreshes the session when it has expired (one auth-server call only then).
     try {
-      await supabase.auth.getUser();
+      await supabase.auth.getClaims();
     } catch {
       // Network trouble shouldn't take the page down; pages handle a missing session.
     }
