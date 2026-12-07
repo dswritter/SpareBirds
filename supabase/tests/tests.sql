@@ -132,3 +132,35 @@ select count(*) as calls_now_one, bool_and(headers ? 'x-webhook-secret') as has_
 select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
 select public._email_on_notification();
 reset role;
+
+\echo '== 20 messages: only the two parties can read/send, unread counts, closed threads'
+-- applicant 002 messages the poster b1 about slot 1 (their application exists from section 5+)
+select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
+select body from public.send_message((select id from public.applications where slot_id = '10000000-0000-4000-a000-000000000001' and applicant_id = '00000000-0000-4000-a000-000000000002'), '  Hi, can I bring a friend?  ');
+select count(*) as applicant_sees from public.messages;
+select unread from public.my_threads() where slot_id = '10000000-0000-4000-a000-000000000001';
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000000b1');
+select count(*) as poster_sees from public.messages;
+select unread, last_body from public.my_threads() where slot_id = '10000000-0000-4000-a000-000000000001' and other_id = '00000000-0000-4000-a000-000000000002';
+select public.mark_thread_read((select id from public.applications where slot_id = '10000000-0000-4000-a000-000000000001' and applicant_id = '00000000-0000-4000-a000-000000000002'));
+select unread from public.my_threads() where slot_id = '10000000-0000-4000-a000-000000000001' and other_id = '00000000-0000-4000-a000-000000000002';
+select body from public.send_message((select id from public.applications where slot_id = '10000000-0000-4000-a000-000000000001' and applicant_id = '00000000-0000-4000-a000-000000000002'), 'Sure, one friend is fine.');
+reset role;
+\echo '   a stranger sees nothing and cannot send (expect 0, then APPLICATION_NOT_FOUND)'
+select pg_temp.as_user('00000000-0000-4000-a000-000000000003');
+select count(*) as stranger_sees from public.messages;
+select public.send_message((select id from public.applications where slot_id = '10000000-0000-4000-a000-000000000001' and applicant_id = '00000000-0000-4000-a000-000000000002'), 'hello');
+reset role;
+\echo '   empty / too long / guest (expect MESSAGE_EMPTY, MESSAGE_TOO_LONG, AUTH_REQUIRED)'
+select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
+select public.send_message((select id from public.applications where slot_id = '10000000-0000-4000-a000-000000000001' and applicant_id = '00000000-0000-4000-a000-000000000002'), '   ');
+select public.send_message((select id from public.applications where slot_id = '10000000-0000-4000-a000-000000000001' and applicant_id = '00000000-0000-4000-a000-000000000002'), repeat('x', 1001));
+reset role;
+select pg_temp.as_user(null);
+select public.send_message('00000000-0000-4000-a000-0000000000ff', 'hi');
+reset role;
+\echo '   direct writes are blocked (expect permission denied)'
+select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
+insert into public.messages (application_id, sender_id, body) values ((select id from public.applications limit 1), '00000000-0000-4000-a000-000000000002', 'sneaky');
+reset role;
