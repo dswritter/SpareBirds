@@ -97,6 +97,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           ) : null}
           <div className="page">{children}</div>
+          <footer className="sitefoot">
+            <span>&copy; 2026 SpareBirds</span>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <a href="mailto:chirp@sparebirds.com">Contact</a>
+          </footer>
           <TabBar />
           <Suspense fallback={null}>
             <Resumer />
