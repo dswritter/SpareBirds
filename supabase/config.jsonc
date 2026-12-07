@@ -30,6 +30,15 @@
         "sender_name": "SpareBirds"
       }
     },
+    "external": {
+      "google": {
+        "enabled": true,
+        "client_id": "env(GOOGLE_WEB_CLIENT_ID)",
+        "secret": "env(GOOGLE_WEB_CLIENT_SECRET)",
+        // The iOS Google SDK can't pass a nonce, so native iOS sign-in needs this.
+        "skip_nonce_check": true
+      }
+    },
     "hook": {
       "send_sms": {
         "enabled": true,

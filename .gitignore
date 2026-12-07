@@ -43,3 +43,7 @@ supabase/.branches/
 .impeccable/review/
 .impeccable/mocks/
 .claude/settings.local.json
+
+# Google OAuth client downloads (contain client secrets)
+client_secret_*.json
+client_*.apps.googleusercontent.com.plist
