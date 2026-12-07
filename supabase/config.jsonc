@@ -53,7 +53,7 @@
     "hook": {
       "send_sms": {
         "enabled": true,
-        "uri": "https://pjotfbbiyjvxnczdamik.supabase.co/functions/v1/send-sms-hook",
+        "uri": "https://vvfpqhdqanbwvsppyafc.supabase.co/functions/v1/send-sms-hook",
         "secrets": "env(SEND_SMS_HOOK_SECRET)"
       }
     }

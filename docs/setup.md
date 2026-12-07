@@ -1,13 +1,13 @@
 # Backend setup
 
-Everything runs from the terminal with the Supabase CLI. Docker isn't needed: we develop against the hosted project (`pjotfbbiyjvxnczdamik`).
+Everything runs from the terminal with the Supabase CLI. Docker isn't needed: we develop against the hosted project (`vvfpqhdqanbwvsppyafc`).
 
 ## 1. Sign in and link
 ```bash
 supabase login
 ```
 ```bash
-supabase link --project-ref pjotfbbiyjvxnczdamik
+supabase link --project-ref vvfpqhdqanbwvsppyafc
 ```
 
 ## 2. Schema
@@ -41,7 +41,7 @@ Both functions verify their own callers: the hook with a Standard Webhooks signa
 ## 4. Email trigger secrets (Vault)
 The trigger on `public.notifications` reads its target from Vault. Store the function URL and the same value as `NOTIFY_WEBHOOK_SECRET`:
 ```sql
-select vault.create_secret('https://pjotfbbiyjvxnczdamik.supabase.co/functions/v1/notify-email', 'notify_function_url');
+select vault.create_secret('https://vvfpqhdqanbwvsppyafc.supabase.co/functions/v1/notify-email', 'notify_function_url');
 select vault.create_secret('<NOTIFY_WEBHOOK_SECRET value>', 'notify_webhook_secret');
 ```
 
