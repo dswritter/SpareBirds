@@ -21,6 +21,8 @@
     // Sign-in and account emails go through Resend (sparebirds.com is verified there).
     "email": {
       // Emails carry a 6-digit code ({{ .Token }}), which is what the apps ask for.
+      // Minimum gap between emails to one address. Keeps abuse and Resend costs down.
+      "max_frequency": "20s",
       "template": {
         "confirmation": { "subject": "Your SpareBirds code", "content_path": "./supabase/templates/confirmation.html" },
         "magic_link": { "subject": "Your SpareBirds code", "content_path": "./supabase/templates/magic_link.html" },
