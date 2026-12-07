@@ -1,9 +1,8 @@
 // OTP delivery behind one small interface, so the provider can change without touching auth.
 //
-// The project currently reuses an existing paid OTP/SMS account. Until its name and API are
-// known, the generic "http-json" adapter covers most Indian SMS gateways (MSG91, 2Factor,
-// Fast2SMS, Textlocal, ...): it POSTs JSON to a fixed HTTPS endpoint with an API-key header.
-// When the provider is confirmed, add a dedicated adapter here and set OTP_PROVIDER to it.
+// The project reuses an existing paid 2Factor.in account ("2factor", the default). The generic
+// "http-json" adapter stays as a fallback for gateways that take JSON with an API-key header
+// (MSG91, Fast2SMS, ...). To change provider, add an adapter here and set OTP_PROVIDER.
 
 export interface OtpProvider {
   send(phoneE164: string, otp: string): Promise<void>;
@@ -57,9 +56,49 @@ class HttpJsonProvider implements OtpProvider {
   }
 }
 
+/**
+ * 2Factor.in adapter (https://2factor.in): GET /API/V1/<api key>/SMS/<phone>/<otp>[/<template>].
+ * The API key travels in the URL path, so this class never lets a URL reach a log or an error
+ * message: every failure is rethrown as a fixed string.
+ * Env:
+ *   OTP_2FACTOR_API_KEY    the account API key (secret)
+ *   OTP_2FACTOR_TEMPLATE   optional approved OTP template name (needed for DLT-registered Indian senders)
+ */
+class TwoFactorProvider implements OtpProvider {
+  async send(phoneE164: string, otp: string): Promise<void> {
+    const key = requireEnv("OTP_2FACTOR_API_KEY");
+    const template = Deno.env.get("OTP_2FACTOR_TEMPLATE");
+    // 2Factor takes a 10-digit Indian number or digits with the country code.
+    const digits = phoneE164.replace(/^\+/, "");
+    const phone = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+    const parts = [encodeURIComponent(key), "SMS", encodeURIComponent(phone), encodeURIComponent(otp)];
+    if (template) parts.push(encodeURIComponent(template));
+    let res: Response;
+    try {
+      res = await fetch(`https://2factor.in/API/V1/${parts.join("/")}`, {
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      throw new ProviderError("2factor request failed");
+    }
+    let status = "";
+    try {
+      status = String((await res.json())?.Status ?? "");
+    } catch {
+      // fall through to the generic failure below
+    }
+    if (!res.ok || status.toLowerCase() !== "success") {
+      throw new ProviderError(`2factor rejected the request (http ${res.status}, status ${status || "unknown"})`);
+    }
+  }
+}
+
 export function getOtpProvider(): OtpProvider {
-  const name = Deno.env.get("OTP_PROVIDER") ?? "http-json";
+  const name = Deno.env.get("OTP_PROVIDER") ?? "2factor";
   switch (name) {
+    case "2factor":
+      return new TwoFactorProvider();
     case "http-json":
       return new HttpJsonProvider();
     default:

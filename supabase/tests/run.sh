@@ -20,7 +20,7 @@ psql -d sparebirds -v ON_ERROR_STOP=1 -f "$HERE/stubs.sql"
 for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "-- applying $(basename "$f")"
   # pg_cron is provided by hosted Supabase; the stub schema stands in for it here.
-  sed '/create extension if not exists pg_cron/d' "$f" > "$DATA/m.sql"
+  sed -e '/create extension if not exists pg_cron/d' -e '/create extension if not exists pg_net/d' "$f" > "$DATA/m.sql"
   psql -d sparebirds -v ON_ERROR_STOP=1 -f "$DATA/m.sql" >/dev/null
 done
 echo "-- applying seed.sql"

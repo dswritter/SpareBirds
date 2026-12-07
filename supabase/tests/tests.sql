@@ -120,3 +120,15 @@ select * from public.profile_stats('00000000-0000-4000-a000-0000000000b1');
 
 \echo '== 18 cron helpers run'
 select public.lock_due_slots() as locked, public.queue_reminders() as reminders;
+
+\echo '== 19 email trigger: silent without vault secrets, posts with them (expect 0 then 1, and a failing hook never blocks)'
+select count(*) as calls_before_config from net.calls;
+insert into public.notifications (user_id, kind, payload) values ('00000000-0000-4000-a000-000000000002', 'slot_reminder', '{}');
+select count(*) as calls_still_zero from net.calls;
+insert into vault.decrypted_secrets values ('notify_function_url', 'https://example.supabase.co/functions/v1/notify-email'), ('notify_webhook_secret', 's3cret');
+insert into public.notifications (user_id, kind, payload) values ('00000000-0000-4000-a000-000000000002', 'slot_reminder', '{}');
+select count(*) as calls_now_one, bool_and(headers ? 'x-webhook-secret') as has_secret_header, bool_and(body->>'table' = 'notifications') as body_ok from net.calls;
+\echo '   anon/authenticated cannot call the trigger function (expect permission denied)'
+select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
+select public._email_on_notification();
+reset role;

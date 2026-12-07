@@ -28,3 +28,11 @@ create function storage.foldername(name text) returns text[] language sql immuta
 
 create schema cron;
 create function cron.schedule(a text, b text, c text) returns bigint language sql as $$ select 1::bigint $$;
+
+-- Vault and pg_net stand-ins: http_post records the call instead of sending it.
+create schema vault;
+create table vault.decrypted_secrets (name text primary key, decrypted_secret text);
+create schema net;
+create table net.calls (url text, headers jsonb, body jsonb);
+create function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}', timeout_milliseconds int default 5000)
+  returns bigint language sql as $$ insert into net.calls values (url, headers, body); select 1::bigint $$;

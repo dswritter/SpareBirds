@@ -12,6 +12,18 @@
       "https://www.sparebirds.com/**",
       "http://localhost:3000/**",
       "sparebirds://auth-callback"
-    ]
+    ],
+    // Phone sign-in. Delivery is replaced by the send-sms-hook Edge Function (2Factor.in).
+    "sms": {
+      "enabled": true,
+      "enable_confirmations": true
+    },
+    "hook": {
+      "send_sms": {
+        "enabled": true,
+        "uri": "https://pjotfbbiyjvxnczdamik.supabase.co/functions/v1/send-sms-hook",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      }
+    }
   }
 }
