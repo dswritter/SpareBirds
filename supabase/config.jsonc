@@ -20,6 +20,13 @@
     },
     // Sign-in and account emails go through Resend (sparebirds.com is verified there).
     "email": {
+      // Emails carry a 6-digit code ({{ .Token }}), which is what the apps ask for.
+      "template": {
+        "confirmation": { "subject": "Your SpareBirds code", "content_path": "./supabase/templates/confirmation.html" },
+        "magic_link": { "subject": "Your SpareBirds code", "content_path": "./supabase/templates/magic_link.html" },
+        "email_change": { "subject": "Confirm your new email", "content_path": "./supabase/templates/email_change.html" },
+        "reauthentication": { "subject": "Confirm it's you", "content_path": "./supabase/templates/reauthentication.html" }
+      },
       "smtp": {
         "enabled": true,
         "host": "smtp.resend.com",
