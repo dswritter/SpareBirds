@@ -185,8 +185,16 @@ private let decoder = PostgrestClient.Configuration.jsonDecoder
     @Test func preferencesEncodeAsContractColumns() throws {
         let data = try JSONEncoder().encode(Preferences.default)
         let obj = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(Set(obj.keys) == ["scope", "radius_km", "categories", "availability", "min_pay", "women_safe_first"])
+        #expect(Set(obj.keys) == ["scope", "radius_km", "categories", "availability", "min_pay", "women_safe_first",
+                                  "include_remote", "city"])
         #expect(obj["availability"] as? String == "000000000000000111111")
+        #expect(obj["city"] is NSNull)
+    }
+
+    @Test func preferencesDecodeWithoutNewColumns() throws {
+        let json = #"{"scope":"city","radius_km":5,"categories":["events"],"availability":"0","min_pay":0,"women_safe_first":false}"#
+        let p = try JSONDecoder().decode(Preferences.self, from: Data(json.utf8))
+        #expect(p.includeRemote && p.city == nil && p.onboardedAt == nil)
     }
 }
 
@@ -205,6 +213,14 @@ private let decoder = PostgrestClient.Configuration.jsonDecoder
         #expect(m.fellBackToCity)
         var remote = Preferences.default; remote.scope = .remote
         #expect(m.query(prefs: remote, location: nil, city: "Bengaluru").scope == .remote)
+    }
+
+    @MainActor @Test func includeRemoteFollowsPrefsExceptRemoteScope() {
+        let m = ExploreModel()
+        var p = Preferences.default; p.includeRemote = false
+        #expect(!m.query(prefs: p, location: nil, city: "Pune").includeRemote)
+        p.scope = .remote
+        #expect(m.query(prefs: p, location: nil, city: "Pune").includeRemote)
     }
 
     @MainActor @Test func weekendWindowIsSaturdayToMondayIST() {

@@ -88,7 +88,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
     Promise.all(
       weekStarts.map((w) => sb.rpc("my_earnings", { p_from: w.toISOString(), p_to: new Date(w.getTime() + 7 * DAY).toISOString() })),
     ),
-    sb.from("preferences").select("scope, radius_km, availability").maybeSingle(),
+    sb.from("preferences").select("scope, radius_km, availability, include_remote, city").maybeSingle(),
     loadReviews(sb, uid),
     sb.from("saved_workers").select("worker_id, created_at, worker:profiles!saved_workers_worker_id_fkey(id, display_name, home_area, avatar_path)").eq("poster_id", uid).order("created_at", { ascending: false }),
     sb
@@ -237,7 +237,13 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
               <SetRow
                 icon="sliders"
                 label="Explore preferences"
-                value={prefs ? (prefs.scope === "nearby" ? `${prefs.radius_km} km` : prefs.scope === "city" ? "Whole city" : "Remote") : "Not set"}
+                value={
+                  prefs
+                    ? prefs.scope === "remote"
+                      ? "Remote only"
+                      : `${prefs.scope === "nearby" ? `${prefs.radius_km} km` : (prefs.city ?? "Whole city")}${prefs.include_remote ? " + remote" : ""}`
+                    : "Not set"
+                }
                 href="/onboarding?edit=1"
               />
               <SetRow icon="cal" label="Weekly availability" value={prefs ? availabilitySummary(prefs.availability) : "Not set"} href="/onboarding?edit=1" />
@@ -371,7 +377,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
                 </div>
               ) : (
                 <p className="muted" style={{ fontSize: 14.5 }}>
-                  After a slot, save the people who did well from My slots. They&apos;ll be suggested for your next post.
+                  After a slot, save the people who did well from My nest. They&apos;ll be suggested for your next post.
                 </p>
               )}
             </section>

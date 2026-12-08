@@ -135,7 +135,7 @@ private object Sample {
         history = listOf("events", "promo", "remote", "events", "tuition", "events", "promo", "events", "remote", "promo").mapIndexed { i, c ->
             HistoryRow(if (i == 5) "no_show" else "completed", slot = HistorySlot(c, at(Fmt.today().minusDays(3L + i * 4), 10)))
         },
-        prefsLabel = "5 km · weekends",
+        prefsLabel = "5 km + remote · weekends",
     )
 
     val business = ProfileUiState(
@@ -205,7 +205,7 @@ object DebugGallery {
         GalleryEntry("3 · Explore as a guest") { WithTabs(Tab.Explore) { ExploreScreen(Sample.explore, {}, {}, {}, {}, {}, {}, {}, {}, {}) } },
         GalleryEntry("4 · Sign-in gate") { GateDemo() },
         GalleryEntry("5 · Post a slot") { PostScreen(Sample.post, {}, {}, {}, {}, {}, {}, {}) },
-        GalleryEntry("6 · My slots (Applied)") { WithTabs(Tab.MySlots) { MySlotsScreen(Sample.mySlots, {}, {}, {}, {}, {}, {}, {}, {}, {}) } },
+        GalleryEntry("6 · My nest (Going)") { WithTabs(Tab.MySlots) { MySlotsScreen(Sample.mySlots, {}, {}, {}, {}, {}, {}, {}, {}, {}) } },
         GalleryEntry("6b · Posted detail") { PostedDetailScreen(Sample.posted, {}, {}, {}, {}, { _, _ -> }, {}, { _, _ -> }, {}, {}) },
         GalleryEntry("7 · Community") { WithTabs(Tab.Community) { CommunityScreen(Sample.community, {}, {}, {}, {}, {}, {}, {}) } },
         GalleryEntry("8 · Profile (person)") { WithTabs(Tab.Profile) { ProfileScreen(Sample.person, {}, {}, {}, {}, {}, {}, {}, {}) } },

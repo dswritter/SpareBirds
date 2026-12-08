@@ -30,13 +30,13 @@ import app.sparebirds.ui.theme.SlotIcons
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Explore(Routes.EXPLORE, "Explore", SlotIcons.compass),
-    MySlots(Routes.MY_SLOTS, "My slots", SlotIcons.cal),
+    MySlots(Routes.MY_SLOTS, "My nest", SlotIcons.cal),
     Post(Routes.POST, "Post", SlotIcons.plus),
     Community(Routes.COMMUNITY, "Community", SlotIcons.chat),
     Profile(Routes.PROFILE, "Profile", SlotIcons.user),
 }
 
-/** Explore · My slots · Post (centre, yellow) · Community · Profile. */
+/** Explore · My nest · Post (centre, yellow) · Community · Profile. */
 @Composable
 fun TabBar(selected: Tab?, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().background(C.surface)) {

@@ -20,7 +20,7 @@ struct RootView: View {
     }
 }
 
-/// Explore · My slots · Post (centre, yellow) · Community · Profile.
+/// Explore · My nest · Post (centre, yellow) · Community · Profile.
 /// A `TabView` keeps each tab's state; the bar itself is drawn to match the design.
 struct MainTabs: View {
     @Environment(AppModel.self) private var app

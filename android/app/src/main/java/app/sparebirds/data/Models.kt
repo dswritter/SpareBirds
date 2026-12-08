@@ -197,9 +197,17 @@ data class Preferences(
     val availability: String = "000000000000000111111",
     @SerialName("min_pay") val minPay: Int = 0,
     @SerialName("women_safe_first") val womenSafeFirst: Boolean = false,
+    /** Mix remote slots into the nearby / city feeds. */
+    @SerialName("include_remote") val includeRemote: Boolean = true,
+    /** Override city for the "Whole city" scope; null = the profile's city. */
+    val city: String? = null,
 ) {
     fun isFree(day: Int, part: Int): Boolean = availability.getOrNull(day * 3 + part) == '1'
 }
+
+/** `preferences.onboarded_at`: set once the first-run preferences step was saved or skipped. */
+@Serializable
+data class OnboardedRow(@SerialName("onboarded_at") val onboardedAt: String? = null)
 
 /** A history row for the last-10 boards. */
 @Serializable

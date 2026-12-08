@@ -12,6 +12,7 @@ struct PreferencesScreen: View {
     @State private var grid = AvailabilityGrid()
     @State private var page = 0
     @State private var saving = false
+    @State private var cityText = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,6 +30,7 @@ struct PreferencesScreen: View {
         .onAppear {
             prefs = model.preferences
             grid = AvailabilityGrid(prefs.availability)
+            cityText = prefs.city ?? model.profileCity
             page = startPage
         }
     }
@@ -93,10 +95,34 @@ struct PreferencesScreen: View {
                 .accessibilityValue("\(prefs.radiusKm) kilometres")
             HStack { Text("1 km"); Spacer(); Text("10"); Spacer(); Text("20 km") }
                 .font(Typeface.hind(12)).foregroundStyle(SpareBirdsColor.ink3).accessibilityHidden(true)
+        } else if prefs.scope == .city {
+            VStack(alignment: .leading, spacing: 6) {
+                FieldLabel(text: "City")
+                TextField(model.profileCity, text: $cityText)
+                    .textContentType(.addressCity)
+                    .autocorrectionDisabled()
+                    .inputBox()
+                    .accessibilityLabel("City")
+            }
+            .padding(.top, 14)
         } else {
-            Text(prefs.scope == .city ? "Slots anywhere in \(model.cityForExplore), plus remote work."
-                                      : "Only remote slots you can do from home.")
+            Text("Only remote slots you can do from home.")
                 .font(Typeface.hind(14)).foregroundStyle(SpareBirdsColor.ink3).padding(.top, 10)
+        }
+        if prefs.scope != .remote {
+            HStack(spacing: 12) {
+                Toggle("", isOn: $prefs.includeRemote).labelsHidden().tint(SpareBirdsColor.ok)
+                    .accessibilityLabel("Also show remote work")
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Also show remote work").font(Typeface.hind(15, .bold)).foregroundStyle(SpareBirdsColor.ink)
+                    Text("Work-from-home slots mixed into your feed.")
+                        .font(Typeface.hind(13)).foregroundStyle(SpareBirdsColor.ink3)
+                }
+                .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
+            .surfaceCard(radius: SpareBirdsRadius.card)
+            .padding(.top, 14)
         }
 
         question("When are you usually free?")
@@ -188,16 +214,22 @@ struct PreferencesScreen: View {
     }
 
     private func skip() {
-        if onboarding { model.finishOnboarding() } else { onDone?() }
+        if onboarding { Task { await model.finishOnboarding() } } else { onDone?() }
     }
 
     private func save() async {
         saving = true
         prefs.availability = grid.string
+        if prefs.scope == .city {
+            // Blank, too short, or the profile's own city means "follow my profile city".
+            let c = String(cityText.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+            prefs.city = c.count < 2 || c.caseInsensitiveCompare(model.profileCity) == .orderedSame ? nil : c
+        }
         await model.savePreferences(prefs)
         if prefs.scope == .nearby, model.location.isUndetermined { model.location.requestPermission() }
+        if onboarding { await model.finishOnboarding() }
         saving = false
-        if onboarding { model.finishOnboarding() } else { onDone?() }
+        if !onboarding { onDone?() }
     }
 }
 

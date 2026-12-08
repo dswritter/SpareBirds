@@ -145,7 +145,7 @@ class ProfileViewModel @Inject constructor(
                         it.copy(
                             loading = false, profile = p, stats = stats.await(), month = month.await(),
                             weeks = weeks.awaitAll(), history = history.await(), regulars = regulars, biz = biz,
-                            prefsLabel = prefsLabel(prefs.await()),
+                            prefsLabel = prefsLabel(prefs.await(), p?.city),
                         )
                     }
                 }
@@ -155,7 +155,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    private fun prefsLabel(p: Preferences): String = ExploreViewModel.label(p).replace("Weekend", "weekends").replace("Weekdays", "weekdays").replace("Your times", "your times")
+    private fun prefsLabel(p: Preferences, profileCity: String?): String = ExploreViewModel.label(p, profileCity).replace("Weekend", "weekends").replace("Weekdays", "weekdays").replace("Your times", "your times")
 
     fun setWhatsapp(on: Boolean) { viewModelScope.launch { local.setWhatsapp(on) } }
 

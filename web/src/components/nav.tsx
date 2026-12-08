@@ -11,7 +11,7 @@ export function TopNav({ newApplicants, unreadMessages }: { newApplicants: boole
   const pathname = usePathname();
   const links = [
     { href: "/", label: "Explore" },
-    { href: "/my-slots", label: "My slots", dot: newApplicants },
+    { href: "/my-slots", label: "My nest", dot: newApplicants },
     { href: "/community", label: "Community" },
     { href: "/messages", label: "Messages", dot: unreadMessages },
   ];
@@ -27,7 +27,7 @@ export function TopNav({ newApplicants, unreadMessages }: { newApplicants: boole
   );
 }
 
-/** Phone tab bar: Explore · My slots · Post (centre, yellow) · Community · Profile. */
+/** Phone tab bar: Explore · My nest · Post (centre, yellow) · Community · Profile. */
 export function TabBar() {
   const pathname = usePathname();
   const { viewer, openGate } = useApp();
@@ -40,7 +40,7 @@ export function TabBar() {
   return (
     <nav className="tabbar" aria-label="Tabs">
       {tab("/", "Explore", "compass")}
-      {tab("/my-slots", "My slots", "cal")}
+      {tab("/my-slots", "My nest", "cal")}
       <Link
         href="/post"
         className="post-tab"

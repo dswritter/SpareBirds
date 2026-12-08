@@ -41,7 +41,7 @@ data class ExploreUiState(
     val index: Int = 0,
     val error: String? = null,
     val notConfigured: Boolean = false,
-    val filterLabel: String = "5 km · Weekend",
+    val filterLabel: String = "5 km + remote · Weekend",
     val fallbackNote: String? = null,
     val askLocation: Boolean = false,
     val isGuest: Boolean = true,
@@ -86,7 +86,8 @@ class ExploreViewModel @Inject constructor(
             var scope = prefs.scope
             var note: String? = null
             val loc = if (scope == "nearby") location.current() else null
-            val city = profiles.me.value?.city ?: BackendConfig.DEFAULT_CITY
+            val profileCity = profiles.me.value?.city
+            val city = prefs.city ?: profileCity ?: BackendConfig.DEFAULT_CITY
             if (scope == "nearby" && loc == null) {
                 scope = "city"
                 note = "Showing all of $city. Allow location to see slots near you."
@@ -96,19 +97,20 @@ class ExploreViewModel @Inject constructor(
                     NearbyQuery(
                         lat = loc?.lat, lng = loc?.lng, scope = scope, radiusKm = prefs.radiusKm, city = city,
                         categories = prefs.categories.takeIf { it.size in 1..3 }, minPay = prefs.minPay,
+                        includeRemote = prefs.includeRemote,
                     )
                 )
                 val ordered = if (prefs.womenSafeFirst) rows.sortedByDescending { it.policy == "women_only" || it.posterVerified } else rows
                 _state.update {
                     it.copy(
                         loading = false, index = 0, cards = ordered.map { s -> ExploreCard(s, why(s, prefs)) },
-                        filterLabel = label(prefs), fallbackNote = note, notConfigured = false,
+                        filterLabel = label(prefs, profileCity), fallbackNote = note, notConfigured = false,
                         askLocation = prefs.scope == "nearby" && loc == null && !location.hasPermission() && !askedBefore,
                     )
                 }
             } catch (e: AppException) {
                 _state.update {
-                    it.copy(loading = false, cards = emptyList(), error = e.copy, notConfigured = e.code == ErrorCode.NOT_CONFIGURED, filterLabel = label(prefs))
+                    it.copy(loading = false, cards = emptyList(), error = e.copy, notConfigured = e.code == ErrorCode.NOT_CONFIGURED, filterLabel = label(prefs, profileCity))
                 }
             }
         }
@@ -131,7 +133,7 @@ class ExploreViewModel @Inject constructor(
     fun save(card: ExploreCard) {
         gate.runOrGate(GateRequest(GateReason.SAVE, gateSlot(card.slot))) {
             val saved = local.toggleSaved(card.slot.id)
-            messages.show(if (saved) "Saved. Find it under My slots." else "Removed from saved")
+            messages.show(if (saved) "Saved. Find it under My nest." else "Removed from saved")
         }
     }
 
@@ -170,8 +172,17 @@ class ExploreViewModel @Inject constructor(
             return out.take(3)
         }
 
-        fun label(p: Preferences): String {
-            val where = when (p.scope) { "remote" -> "Remote"; "city" -> "Whole city"; else -> "${p.radiusKm} km" }
+        fun label(p: Preferences, profileCity: String? = null): String {
+            val base = when (p.scope) {
+                "remote" -> null
+                "city" -> p.city ?: profileCity ?: BackendConfig.DEFAULT_CITY
+                else -> "${p.radiusKm} km"
+            }
+            val where = when {
+                base == null -> "Remote only"
+                p.includeRemote -> "$base + remote"
+                else -> base
+            }
             val a = p.availability
             val weekend = a.substring(15, 21).contains('1')
             val weekday = a.substring(0, 15).contains('1')

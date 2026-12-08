@@ -132,6 +132,9 @@ export type Database = {
           availability: string;
           min_pay: number;
           women_safe_first: boolean;
+          onboarded_at: string | null;
+          include_remote: boolean;
+          city: string | null;
           updated_at: string;
         };
         Insert: never;
@@ -142,6 +145,9 @@ export type Database = {
           availability?: string;
           min_pay?: number;
           women_safe_first?: boolean;
+          onboarded_at?: string | null;
+          include_remote?: boolean;
+          city?: string | null;
         };
         Relationships: [];
       };
@@ -358,6 +364,7 @@ export type Database = {
           p_min_pay?: number;
           p_limit?: number;
           p_offset?: number;
+          p_include_remote?: boolean;
         };
         Returns: {
           id: string;

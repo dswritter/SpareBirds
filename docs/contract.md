@@ -39,7 +39,7 @@ Every client gets **only** `SUPABASE_URL` and the **anon/publishable key**. The 
 |---|---|---|
 | `profiles` | everyone | own row: `display_name, business_name, bio, avatar_path, home_area, city, skills, languages` |
 | `profile_private` | owner | `gender, home_location, emergency_contact_name, emergency_contact_phone` |
-| `preferences` | owner | `scope, radius_km, categories, availability, min_pay, women_safe_first` |
+| `preferences` | owner | `scope, radius_km, categories, availability, min_pay, women_safe_first, include_remote, city, onboarded_at` |
 | `slots` | everyone (except drafts). **`location`, `address_text` and `report_note` are not selectable**: use `slot_details`. | own: `title, description, report_note` (create via `create_slot`) |
 | `applications` | applicant + the slot's poster | none (RPC only) |
 | `reviews` | everyone | none (`leave_review`) |
@@ -47,6 +47,8 @@ Every client gets **only** `SUPABASE_URL` and the **anon/publishable key**. The 
 | `community_posts` | everyone | insert own, update `title, body`, delete own |
 | `post_likes`, `post_replies` | everyone | insert/delete own |
 | `notifications` | owner | `read_at` |
+
+`preferences.onboarded_at` is set when the user saves or skips the first-run preferences step; clients show that step only while it is null. `include_remote` (default true) mixes remote slots into the nearby and city feeds. `city` overrides the profile city for the city scope (null = profile city).
 
 `preferences.availability` is a 21-character string of `0` and `1`: Monday→Sunday × (morning, afternoon, evening). For example, `000000000000000111111` means all of Saturday and Sunday.
 
@@ -58,7 +60,7 @@ Call them as `supabase.rpc('<name>', { ...params })`. Parameters are named exact
 
 | Function | Who | Purpose / notes |
 |---|---|---|
-| `slots_nearby(p_lat, p_lng, p_scope, p_radius_km, p_city, p_from, p_to, p_categories, p_min_pay, p_limit, p_offset)` | guest + signed in | **The Explore feed.** `p_scope` is `nearby` (needs lat/lng; radius 1–50 km; remote slots included), `city` (matches `p_city`, remote included) or `remote` (remote only). Only open and full slots inside `[p_from, p_to)`. Boosted slots come first, then by start time, then distance. Returns `distance_m` (null for remote) and `seats_taken`. Max 50 per page. |
+| `slots_nearby(p_lat, p_lng, p_scope, p_radius_km, p_city, p_from, p_to, p_categories, p_min_pay, p_limit, p_offset, p_include_remote)` | guest + signed in | **The Explore feed.** `p_scope` is `nearby` (needs lat/lng; radius 1–50 km), `city` (matches `p_city`) or `remote` (remote only). For `nearby` and `city`, remote slots are added when `p_include_remote` is true (the default). Only open and full slots inside `[p_from, p_to)`. Boosted slots come first, then by start time, then distance. Returns `distance_m` (null for remote) and `seats_taken`. Max 50 per page. |
 | `slot_details(p_slot_id)` | guest + signed in | jsonb. Adds `address_text`, `report_note`, `lat` and `lng` **only** for the poster and confirmed people. Includes `my_application` and `is_mine`. |
 | `create_slot(p_title, p_category, p_starts_at, p_ends_at, p_pay_per_person, p_seats, p_is_remote, p_lat, p_lng, p_address_text, p_area_text, p_city, p_description, p_report_note, p_booking_mode, p_policy, p_publish)` | signed in (people **and** businesses) | Must start more than 30 minutes from now. On-ground slots need lat/lng. `p_publish=false` saves a draft. |
 | `cancel_slot(p_slot_id)` | poster | Cancels the slot and notifies everyone who applied. |

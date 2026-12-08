@@ -49,8 +49,8 @@ export function SignInForm({
       const res = await verifyOtp({ channel, target: sentTo, token: code });
       if (!res.ok) return setError(res.message);
       onSignedIn?.();
-      // A fresh account with no pending action goes to the preferences step.
-      const dest = res.data?.isNew && !fromGate ? `/onboarding?next=${encodeURIComponent(next)}` : next;
+      // An account that hasn't set preferences yet, with no pending action, goes to the preferences step.
+      const dest = res.data?.needsOnboarding && !fromGate ? `/onboarding?next=${encodeURIComponent(next)}` : next;
       router.push(dest);
       router.refresh();
     });

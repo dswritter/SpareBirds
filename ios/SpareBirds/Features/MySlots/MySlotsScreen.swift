@@ -37,7 +37,7 @@ final class MySlotsModel {
     var showsToggle: Bool { counts?.showsToggle ?? false }
 }
 
-/// Screen 6: Applied ↔ Posted. The toggle shows only when `my_slot_counts()` has both; never for businesses.
+/// Screen 6: My nest, Going ↔ Hosting. The toggle shows only when `my_slot_counts()` has both; never for businesses.
 struct MySlotsScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model = MySlotsModel()
@@ -48,7 +48,7 @@ struct MySlotsScreen: View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 HStack {
-                    Text("My slots").font(Typeface.hind(22, .bold, relativeTo: .title2)).foregroundStyle(SpareBirdsColor.ink)
+                    Text("My nest").font(Typeface.hind(22, .bold, relativeTo: .title2)).foregroundStyle(SpareBirdsColor.ink)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Image(systemName: m.unread > 0 ? "bell.badge" : "bell").font(.system(size: 20))
@@ -77,8 +77,8 @@ struct MySlotsScreen: View {
         if !app.isConfigured && preloaded == nil {
             VStack { BackendNotConfigured(); Spacer() }.padding(.horizontal, 20)
         } else if !app.isSignedIn && preloaded == nil {
-            EmptyState(icon: "calendar", title: "Your slots live here",
-                       message: "Sign in to see the slots you've booked and the ones you've posted.",
+            EmptyState(icon: "calendar", title: "Your nest lives here",
+                       message: "Sign in to see the slots you're going to and the ones you're hosting.",
                        actionTitle: "Sign in") { app.gate = GateRequest(action: .viewMine) }
             Spacer()
         } else {
@@ -86,7 +86,7 @@ struct MySlotsScreen: View {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if m.showsToggle {
                         Segmented(options: [MySlotsView.applied, .posted], selection: Binding(get: { m.view }, set: { m.view = $0 }),
-                                  label: { $0 == .applied ? "Applied" : "Posted" },
+                                  label: { $0 == .applied ? "Going" : "Hosting" },
                                   badge: { $0 == .applied ? m.counts?.appliedUpcoming : m.counts?.postedUpcoming },
                                   accessibilityName: "View")
                             .padding(.top, 4).padding(.bottom, 2)
@@ -100,11 +100,11 @@ struct MySlotsScreen: View {
         }
     }
 
-    // MARK: Applied
+    // MARK: Going
 
     @ViewBuilder private var appliedList: some View {
         if let n = m.counts?.newApplicants, n > 0 {
-            Notice(icon: "person.2", text: "\(n) new applicant\(n == 1 ? "" : "s") on your posted slots.", actionTitle: "Review") {
+            Notice(icon: "person.2", text: "\(n) new applicant\(n == 1 ? "" : "s") on slots you're hosting.", actionTitle: "Review") {
                 m.view = .posted
             }
             .padding(.bottom, 2)
@@ -135,14 +135,14 @@ struct MySlotsScreen: View {
 
     static let order = ["This weekend", "This week", "Next week", "Later", "Earlier"]
 
-    // MARK: Posted
+    // MARK: Hosting
 
     @ViewBuilder private var postedList: some View {
         if m.showsToggle, let n = m.counts?.appliedUpcoming, n > 0 {
-            Notice(icon: "calendar", text: "You're booked on \(n) upcoming slot\(n == 1 ? "" : "s").", actionTitle: "See them") { m.view = .applied }
+            Notice(icon: "calendar", text: "You're going to \(n) upcoming slot\(n == 1 ? "" : "s").", actionTitle: "See them") { m.view = .applied }
         }
         if m.posted.isEmpty && !m.loading {
-            EmptyState(icon: "plus.square", title: "No slots posted yet", message: "Need someone for a few hours? Post a slot.",
+            EmptyState(icon: "plus.square", title: "Not hosting anything yet", message: "Need someone for a few hours? Post a slot.",
                        actionTitle: "Post a slot") { app.openPost() }
         }
         let groups = Dictionary(grouping: m.posted) { Fmt.section(for: $0.startsAt) }

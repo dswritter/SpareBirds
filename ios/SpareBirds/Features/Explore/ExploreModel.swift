@@ -29,6 +29,7 @@ final class ExploreModel {
         q.to = to
         q.city = city
         q.radiusKm = prefs.radiusKm
+        q.includeRemote = prefs.scope == .remote || prefs.includeRemote
         q.minPay = prefs.minPay
         q.categories = prefs.categories.count == SlotCategory.allCases.count ? nil : prefs.categories
         switch prefs.scope {

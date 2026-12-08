@@ -52,9 +52,9 @@ struct ExploreScreen: View {
         let place = switch p.scope {
         case .nearby: model.fellBackToCity ? app.cityForExplore : "\(p.radiusKm) km"
         case .city: app.cityForExplore
-        case .remote: "Remote"
+        case .remote: "Remote only"
         }
-        return "\(place) · \(model.window.label)"
+        return "\(place)\(p.scope != .remote && p.includeRemote ? " + remote" : "") · \(model.window.label)"
     }
 
     private var guestBanner: some View {
@@ -120,7 +120,7 @@ struct ExploreScreen: View {
             Spacer()
             EmptyState(
                 icon: "calendar.badge.clock",
-                title: model.slots.isEmpty ? "No slots here yet" : "You've seen them all",
+                title: model.slots.isEmpty ? "Nothing up for grabs here yet" : "You've seen them all",
                 message: model.window == .weekend ? "Try the next two weeks, or widen your distance." : "Widen your distance or add work types in Preferences.",
                 actionTitle: model.window == .weekend ? "Show next 2 weeks" : "Start over"
             ) {
@@ -360,7 +360,7 @@ struct ExploreFilterSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Show slots").font(Typeface.heading).accessibilityAddTraits(.isHeader)
+            Text("Up for grabs").font(Typeface.heading).accessibilityAddTraits(.isHeader)
             Segmented(options: ExploreWindow.allCases, selection: $window, label: \.label, accessibilityName: "When")
             Button { showPrefs = true } label: {
                 HStack {
