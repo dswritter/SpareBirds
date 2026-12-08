@@ -6,13 +6,14 @@ These rules come from the approved design, mockup A2 (`mockups/a2-unified.html`)
 - There is **one account type** for everyone. Any person can both apply to slots and post them, and there is no mode switch.
 - At sign-up, an **"I'm a business"** checkbox asks for a business name. Business accounts only **post**:
   - Hide Book and Apply on slot cards and details, showing "Business accounts can't book slots".
-  - My slots shows **Posted only**, with no toggle.
+  - My nest shows **Hosting only**, with no toggle.
   - Profile shows **spend** instead of earnings.
 - The server also enforces this: `book_slot` rejects business accounts with `BUSINESS_CANNOT_APPLY`.
 
 ## First run
 1. Sign up or log in (phone OTP first, with Google and email as alternatives), with **"Skip for now, just look around"**.
-2. Preferences: radius (nearby, whole city or remote), the weekly availability grid, work types, minimum pay, and women-safe first. This step is skippable.
+2. Preferences: radius (nearby, a whole city that can differ from the profile's, or remote only), "Also show remote work" for nearby and city, the weekly availability grid, work types, minimum pay, and women-safe first. This step is skippable.
+   - It is shown **once per account**: saving or skipping sets `preferences.onboarded_at`, and later sign-ins (any method, any device) go straight on. Preferences stay editable from Profile and Explore.
 3. Explore.
 
 ## Guest mode
@@ -20,13 +21,14 @@ These rules come from the approved design, mockup A2 (`mockups/a2-unified.html`)
 - **Book, Apply, Post, Save, Write, Like and Reply** open the sign-in gate. After sign-in, return to the same screen and finish the action.
 
 ## Navigation
-- **Mobile tabs:** Explore · My slots · **Post** (centre, yellow) · Community · Profile.
-- **Web top bar:** Explore · My slots · Community · Messages, plus a "Post a slot" button and the avatar, which links to Profile.
+- **Mobile tabs:** Explore · My nest · **Post** (centre, yellow) · Community · Profile.
+- **Web top bar:** Explore · My nest · Community · Messages, plus a "Post a slot" button and the avatar, which links to Profile.
 
-## My slots
-- There are two lists: **Applied** (slots I booked or applied to) and **Posted** (slots I created, with their applicants).
-- Show the **Applied ↔ Posted toggle only when the user has both**, using `my_slot_counts()`. Each badge shows its count.
-- Each view hints at the other, for example "5 new applicants on your posted slots".
+## My nest
+User-facing wording: the tab is **My nest**, the lists are **Going** and **Hosting**, and the Explore feed is titled **Up for grabs**. Code, routes and API names keep `my-slots`, `applied` and `posted`.
+- There are two lists: **Going** (slots I booked or applied to) and **Hosting** (slots I created, with their applicants).
+- Show the **Going ↔ Hosting toggle only when the user has both**, using `my_slot_counts()`. Each badge shows its count.
+- Each view hints at the other, for example "5 new applicants on slots you're hosting".
 - **Posted detail:** the seat fill, then tabs for Applied, Confirmed and Suggested. Applicants are sorted by show-up rate, with Confirm and Pass on each.
 
 ## Community (replaces Earnings)

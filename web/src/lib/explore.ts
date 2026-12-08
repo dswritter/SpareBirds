@@ -11,6 +11,8 @@ export type ExploreQuery = {
   when: When;
   cats: Category[];
   verified: boolean;
+  /** Mix remote slots into the nearby / city feeds. */
+  remote: boolean;
   lat: number;
   lng: number;
   place: string;
@@ -26,7 +28,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export function parseExplore(
   sp: SP,
-  prefs: { scope: Scope; radius_km: number; categories: Category[] } | null,
+  prefs: { scope: Scope; radius_km: number; categories: Category[]; include_remote?: boolean; city?: string | null } | null,
   city: string | null,
   saved: { lat: number; lng: number; area: string; city: string } | null = null,
 ): ExploreQuery {
@@ -43,16 +45,19 @@ export function parseExplore(
   const lng = Number(one(sp.lng));
   const hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && one(sp.lat) !== undefined;
   const slot = one(sp.slot) ?? null;
+  const remoteRaw = one(sp.remote);
+  const cityRaw = one(sp.city)?.trim().slice(0, 60);
   return {
     scope,
     km,
     when,
     cats,
     verified: one(sp.verified) === "1",
+    remote: remoteRaw === "0" ? false : remoteRaw === "1" ? true : (prefs?.include_remote ?? true),
     lat: hasLoc ? lat : (saved?.lat ?? DEFAULT_PLACE.lat),
     lng: hasLoc ? lng : (saved?.lng ?? DEFAULT_PLACE.lng),
     place: hasLoc ? (one(sp.place)?.slice(0, 60) ?? "Near you") : saved ? saved.area || saved.city || "Near you" : DEFAULT_PLACE.place,
-    city: city ?? (saved?.city || DEFAULT_PLACE.city),
+    city: cityRaw || prefs?.city || city || saved?.city || DEFAULT_PLACE.city,
     slot: slot && /^[0-9a-f-]{36}$/i.test(slot) ? slot : null,
   };
 }
@@ -83,6 +88,8 @@ export function exploreHref(q: ExploreQuery, patch: Partial<ExploreQuery> & { sl
   p.set("when", m.when);
   if (m.cats.length && m.cats.length < CATEGORIES.length) p.set("cat", m.cats.join(","));
   if (m.verified) p.set("verified", "1");
+  if (m.scope !== "remote") p.set("remote", m.remote ? "1" : "0");
+  if (m.scope === "city") p.set("city", m.city);
   if (m.lat !== DEFAULT_PLACE.lat || m.lng !== DEFAULT_PLACE.lng) {
     p.set("lat", m.lat.toFixed(5));
     p.set("lng", m.lng.toFixed(5));

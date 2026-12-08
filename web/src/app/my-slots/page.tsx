@@ -16,7 +16,7 @@ import type { Enums, SlotDetails } from "@/lib/database.types";
 import { AttendanceControls } from "./attendance";
 import { ReviewForm } from "./review-form";
 
-export const metadata: Metadata = { title: "My slots" };
+export const metadata: Metadata = { title: "My nest" };
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -58,10 +58,10 @@ export default async function MySlotsPage({ searchParams }: PageProps<"/my-slots
     return (
       <>
         <div className="ms-head">
-          <h1>My slots</h1>
+          <h1>My nest</h1>
         </div>
         <div className="ms-grid" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
-          <NotConfigured what="My slots" />
+          <NotConfigured what="My nest" />
         </div>
       </>
     );
@@ -106,20 +106,20 @@ export default async function MySlotsPage({ searchParams }: PageProps<"/my-slots
 
   const head = (
     <div className="ms-head">
-      <h1>My slots</h1>
+      <h1>My nest</h1>
       {showToggle ? (
         <div className="seg" role="group" aria-label="View">
           <Link href={href({ view: "applied", slot: null, tab: null })} aria-current={view === "applied" ? "true" : undefined}>
-            Applied <span className="n">{counts.applied_upcoming}</span>
+            Going <span className="n">{counts.applied_upcoming}</span>
           </Link>
           <Link href={href({ view: "posted", slot: null, tab: null })} aria-current={view === "posted" ? "true" : undefined}>
-            Posted <span className="n">{counts.posted_upcoming}</span>
+            Hosting <span className="n">{counts.posted_upcoming}</span>
           </Link>
         </div>
       ) : null}
       {view === "posted" && counts.new_applicants > 0 ? (
         <span className="muted" style={{ fontSize: 14 }}>
-          {counts.new_applicants} new applicant{counts.new_applicants === 1 ? "" : "s"} on your posts
+          {counts.new_applicants} new applicant{counts.new_applicants === 1 ? "" : "s"} on slots you&apos;re hosting
         </span>
       ) : null}
       <div className="right">
@@ -137,7 +137,7 @@ export default async function MySlotsPage({ searchParams }: PageProps<"/my-slots
 
   const nowIso = new Date().toISOString();
 
-  // ------------------------------------------------------------ Applied
+  // ------------------------------------------------------------ Going (applied)
   if (view === "applied") {
     let q = sb
       .from("applications")
@@ -168,7 +168,7 @@ export default async function MySlotsPage({ searchParams }: PageProps<"/my-slots
               <div className="notice info">
                 <Icon name="users" />
                 <span>
-                  {counts.new_applicants} new applicant{counts.new_applicants === 1 ? "" : "s"} on your posted slots.{" "}
+                  {counts.new_applicants} new applicant{counts.new_applicants === 1 ? "" : "s"} on slots you&apos;re hosting.{" "}
                   <Link href={href({ view: "posted", slot: null })} className="link">
                     Review
                   </Link>
@@ -285,7 +285,7 @@ export default async function MySlotsPage({ searchParams }: PageProps<"/my-slots
               <span>
                 You&apos;re also booked for {counts.applied_upcoming} slot{counts.applied_upcoming === 1 ? "" : "s"}. Switch to{" "}
                 <Link href={href({ view: "applied", slot: null })} className="link">
-                  Applied
+                  Going
                 </Link>{" "}
                 to see them.
               </span>
@@ -299,7 +299,7 @@ export default async function MySlotsPage({ searchParams }: PageProps<"/my-slots
           ) : (
             <div className="empty">
               <span className="board lg c-events">YOUR FIRST POST</span>
-              <p style={{ marginTop: 14 }}>Your posted slots and their applicants will show here.</p>
+              <p style={{ marginTop: 14 }}>Slots you&apos;re hosting and their applicants will show here.</p>
             </div>
           )}
         </section>

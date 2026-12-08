@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getSupabase } from "@/lib/supabase/server";
 import { authErrorCopy, fail, type ActionResult } from "@/lib/errors";
 import { safeNext } from "@/lib/safe-next";
+import { needsPreferences } from "@/lib/onboarding";
 import { CATEGORIES, POST_KINDS, type Category, type PostKind } from "@/lib/categories";
 import type { Enums } from "@/lib/database.types";
 
@@ -78,7 +79,7 @@ export async function verifyOtp(input: {
   channel: OtpChannel;
   target: string;
   token: string;
-}): Promise<ActionResult<{ isNew: boolean }>> {
+}): Promise<ActionResult<{ needsOnboarding: boolean }>> {
   const supabase = await getSupabase();
   if (!supabase) return NOT_CONFIGURED;
   const token = input.token.replace(/\D/g, "");
@@ -88,9 +89,9 @@ export async function verifyOtp(input: {
       ? await supabase.auth.verifyOtp({ phone: input.target, token, type: "sms" })
       : await supabase.auth.verifyOtp({ email: input.target, token, type: "email" });
   if (res.error || !res.data.user) return { ok: false, code: "AUTH", message: authErrorCopy(res.error?.message) };
-  const created = new Date(res.data.user.created_at).getTime();
+  const needsOnboarding = await needsPreferences(supabase);
   revalidatePath("/", "layout");
-  return { ok: true, data: { isNew: Date.now() - created < 10 * 60 * 1000 } };
+  return { ok: true, data: { needsOnboarding } };
 }
 
 async function origin() {
@@ -306,6 +307,9 @@ export type PreferencesInput = {
   availability: string;
   minPay: number;
   womenSafeFirst: boolean;
+  includeRemote: boolean;
+  /** "Whole city" target; null means the profile's city. */
+  city: string | null;
 };
 
 export async function savePreferences(input: PreferencesInput): Promise<ActionResult> {
@@ -315,6 +319,8 @@ export async function savePreferences(input: PreferencesInput): Promise<ActionRe
   if (!["nearby", "city", "remote"].includes(input.scope)) return fail("INVALID_STATE");
   if (!/^[01]{21}$/.test(input.availability)) return fail("INVALID_STATE");
   const categories = input.categories.filter((c) => CATEGORIES.includes(c));
+  const city = input.city?.trim().replace(/\s+/g, " ").slice(0, 60) || null;
+  if (city && city.length < 2) return { ok: false, code: "CITY", message: "Enter a city name." };
   const { error } = await supabase
     .from("preferences")
     .update({
@@ -324,10 +330,27 @@ export async function savePreferences(input: PreferencesInput): Promise<ActionRe
       availability: input.availability,
       min_pay: Math.max(0, Math.round(input.minPay) || 0),
       women_safe_first: Boolean(input.womenSafeFirst),
+      include_remote: input.scope === "remote" || Boolean(input.includeRemote),
+      city,
+      onboarded_at: new Date().toISOString(),
     })
     .eq("user_id", uid);
   if (error) return fail(error);
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** "Skip" on the first-run preferences step: don't ask again; settings can still change them. */
+export async function skipPreferences(): Promise<ActionResult> {
+  const { supabase, uid } = await client();
+  if (!supabase) return NOT_CONFIGURED;
+  if (!uid) return fail("AUTH_REQUIRED");
+  const { error } = await supabase
+    .from("preferences")
+    .update({ onboarded_at: new Date().toISOString() })
+    .eq("user_id", uid)
+    .is("onboarded_at", null);
+  if (error) return fail(error);
   return { ok: true };
 }
 

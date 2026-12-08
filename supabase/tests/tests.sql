@@ -164,3 +164,15 @@ reset role;
 select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
 insert into public.messages (application_id, sender_id, body) values ((select id from public.applications limit 1), '00000000-0000-4000-a000-000000000002', 'sneaky');
 reset role;
+
+\echo '== explore without remote (expect no is_remote rows)'
+select pg_temp.as_user(null);
+select count(*) filter (where is_remote) as remote_rows, count(*) > 0 as has_local
+  from public.slots_nearby(12.9352, 77.6245, 'nearby', 5, p_include_remote => false);
+\echo '== explore remote included by default (expect remote_rows > 0)'
+select count(*) filter (where is_remote) as remote_rows from public.slots_nearby(12.9352, 77.6245, 'nearby', 5);
+reset role;
+\echo '== owner can mark preferences onboarded (expect 1 row, t)'
+select pg_temp.as_user('00000000-0000-4000-a000-000000000002');
+update public.preferences set onboarded_at = now(), include_remote = false, city = 'Pune' returning onboarded_at is not null;
+reset role;

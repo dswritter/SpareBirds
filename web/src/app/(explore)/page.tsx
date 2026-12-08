@@ -18,7 +18,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/">) {
 
   let prefs = null;
   if (viewer.configured && viewer.user) {
-    const { data } = await viewer.supabase.from("preferences").select("scope, radius_km, categories, women_safe_first").maybeSingle();
+    const { data } = await viewer.supabase.from("preferences").select("scope, radius_km, categories, women_safe_first, include_remote, city").maybeSingle();
     prefs = data;
   }
   const saved = parseSavedLocation((await cookies()).get(LOC_COOKIE)?.value);
@@ -38,6 +38,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/">) {
       p_to: to.toISOString(),
       p_categories: q.cats,
       p_limit: 50,
+      p_include_remote: q.scope === "remote" || q.remote,
     });
     if (error) loadError = friendly(errorCode(error));
     slots = (data ?? []).filter((s) => matchesWhen(q.when, s.starts_at) && (!q.verified || s.poster_verified));
@@ -54,8 +55,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/">) {
     groups.set(k, [...(groups.get(k) ?? []), s]);
   }
 
-  const heading = q.when === "weekend" ? "Slots this weekend" : q.when === "evenings" ? "Weekday evening slots" : "Slots in the next 7 days";
-  const where = q.scope === "remote" ? "remote, from anywhere" : q.scope === "city" ? `across ${q.city}` : "near you";
+  const heading =
+    q.when === "weekend" ? "Up for grabs this weekend" : q.when === "evenings" ? "Weekday evenings up for grabs" : "Up for grabs in the next 7 days";
+  const where =
+    q.scope === "remote" ? "remote, from anywhere" : `${q.scope === "city" ? `across ${q.city}` : "near you"}${q.remote ? ", plus remote" : ""}`;
 
   return (
     <>

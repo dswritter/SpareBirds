@@ -35,6 +35,7 @@ data class NearbyQuery(
     val city: String?,
     val categories: List<String>?,
     val minPay: Int,
+    val includeRemote: Boolean = true,
     val from: Instant? = null,
     val to: Instant? = null,
     val limit: Int = 50,
@@ -79,6 +80,7 @@ class SlotRepository @Inject constructor(private val backend: Backend) {
             q.to?.let { put("p_to", it.toString()) }
             q.categories?.takeIf { it.isNotEmpty() }?.let { cats -> put("p_categories", JsonArray(cats.map { JsonPrimitive(it) })) }
             put("p_min_pay", q.minPay)
+            put("p_include_remote", q.includeRemote || q.scope == "remote")
             put("p_limit", q.limit.coerceIn(1, 50))
             put("p_offset", q.offset)
         }).decodeList<NearbySlot>()

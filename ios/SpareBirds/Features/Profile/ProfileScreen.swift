@@ -202,8 +202,13 @@ struct ProfileScreen: View {
 
     private var prefsSummary: String {
         let p = app.preferences
-        let place = p.scope == .nearby ? "\(p.radiusKm) km" : p.scope.label.lowercased()
-        return "\(place) · \(AvailabilityGrid(p.availability).summary)"
+        let place = switch p.scope {
+        case .nearby: "\(p.radiusKm) km"
+        case .city: app.cityForExplore
+        case .remote: "remote only"
+        }
+        let remote = p.scope != .remote && p.includeRemote ? " + remote" : ""
+        return "\(place)\(remote) · \(AvailabilityGrid(p.availability).summary)"
     }
 
     // MARK: Business

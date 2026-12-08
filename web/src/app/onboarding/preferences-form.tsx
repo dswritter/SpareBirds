@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { savePreferences, type PreferencesInput } from "@/app/actions";
+import { savePreferences, skipPreferences, type PreferencesInput } from "@/app/actions";
 import { useApp } from "@/components/app-context";
 import { CATEGORIES, CATEGORY_LABEL } from "@/lib/categories";
+import { CITY_SUGGESTIONS } from "@/lib/cities";
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -20,12 +21,14 @@ export function PreferencesForm({
   editing,
   isBusiness,
   area,
+  profileCity,
 }: {
   initial: PreferencesInput;
   next: string;
   editing: boolean;
   isBusiness: boolean;
   area: string | null;
+  profileCity: string | null;
 }) {
   const [p, setP] = useState<PreferencesInput>(initial);
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +46,20 @@ export function PreferencesForm({
   const save = () =>
     start(async () => {
       setError(null);
-      const res = await savePreferences(p);
+      const city = p.city?.trim() ?? "";
+      // Matching the profile city is stored as null so the feed keeps following profile changes.
+      const keepCity = city.length >= 2 && city.toLowerCase() !== profileCity?.toLowerCase();
+      const res = await savePreferences({ ...p, city: keepCity ? city : null });
       if (!res.ok) return setError(res.message);
       toast("Preferences saved. Explore is tuned to them now.");
       router.push(next);
       router.refresh();
+    });
+
+  const skip = () =>
+    start(async () => {
+      await skipPreferences();
+      router.push(next);
     });
 
   return (
@@ -61,9 +73,15 @@ export function PreferencesForm({
         <span className="muted" style={{ fontSize: 14, fontWeight: 600 }}>
           {editing ? "Explore preferences" : "Step 2 of 3"}
         </span>
-        <Link href={next} className="link" style={{ fontSize: 14 }}>
-          {editing ? "Cancel" : "Skip"}
-        </Link>
+        {editing ? (
+          <Link href={next} className="link" style={{ fontSize: 14 }}>
+            Cancel
+          </Link>
+        ) : (
+          <button type="button" className="link" style={{ fontSize: 14 }} onClick={skip} disabled={pending}>
+            Skip
+          </button>
+        )}
       </div>
       {!editing ? (
         <div className="progress" style={{ marginTop: 10 }} aria-hidden="true">
@@ -85,7 +103,7 @@ export function PreferencesForm({
         <div className="seg full" role="group" aria-labelledby="q-dist">
           {(["nearby", "city", "remote"] as const).map((s) => (
             <button type="button" key={s} aria-pressed={p.scope === s} onClick={() => set("scope", s)}>
-              {s === "nearby" ? "Nearby" : s === "city" ? "Whole city" : "Remote"}
+              {s === "nearby" ? "Nearby" : s === "city" ? "Whole city" : "Remote only"}
             </button>
           ))}
         </div>
@@ -116,11 +134,52 @@ export function PreferencesForm({
               <span>50 km</span>
             </div>
           </>
+        ) : p.scope === "city" ? (
+          <div style={{ marginTop: 14 }}>
+            <label htmlFor="city" style={{ fontWeight: 600 }}>
+              Which city?
+            </label>
+            <input
+              id="city"
+              className="input"
+              list="city-suggestions"
+              autoComplete="address-level2"
+              maxLength={60}
+              placeholder={profileCity ?? "Bengaluru"}
+              value={p.city ?? ""}
+              onChange={(e) => set("city", e.target.value || null)}
+              style={{ marginTop: 8, width: "100%" }}
+            />
+            <datalist id="city-suggestions">
+              {CITY_SUGGESTIONS.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+            <p className="hint" style={{ marginTop: 6 }}>
+              {profileCity ? `Leave blank to use ${profileCity}, your profile city.` : "Leave blank to use your profile city."}
+            </p>
+          </div>
         ) : (
           <p className="hint" style={{ marginTop: 12 }}>
-            {p.scope === "city" ? "Slots anywhere in your city, plus remote work." : "Only remote work you can do from home."}
+            Only work you can do from home.
           </p>
         )}
+        {p.scope !== "remote" ? (
+          <button
+            type="button"
+            className="safety"
+            role="switch"
+            aria-checked={p.includeRemote}
+            onClick={() => set("includeRemote", !p.includeRemote)}
+            style={{ boxShadow: "none", padding: "14px 0 0", marginTop: 6 }}
+          >
+            <span className="toggle" aria-checked={p.includeRemote} />
+            <span>
+              <b>Also show remote work</b>
+              <small>Work-from-home slots mixed into your feed.</small>
+            </span>
+          </button>
+        ) : null}
       </div>
 
       <div className="m-q" id="q-when">

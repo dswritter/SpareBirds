@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.sparebirds.data.AuthRepository
 import app.sparebirds.data.AuthState
 import app.sparebirds.data.LocalStore
+import app.sparebirds.data.ProfileRepository
 import app.sparebirds.di.Backend
 import app.sparebirds.ui.common.UserMessages
 import app.sparebirds.ui.gate.GateRequest
@@ -24,6 +25,7 @@ class RootViewModel @Inject constructor(
     backend: Backend,
     private val auth: AuthRepository,
     private val local: LocalStore,
+    private val profiles: ProfileRepository,
     val gate: SignInGate,
     messages: UserMessages,
 ) : ViewModel() {
@@ -42,6 +44,15 @@ class RootViewModel @Inject constructor(
         }
     }
 
-    suspend fun onboarded(): Boolean = local.onboarded.first()
+    /**
+     * Signed in: the server's `onboarded_at` decides, so the step is asked once per account, not per device.
+     * Guests (or when the server can't be reached): the device-local flag.
+     */
+    suspend fun onboarded(): Boolean {
+        val server = runCatching { profiles.onboarded() }.getOrNull()
+        if (server == true) local.setOnboarded()
+        if (server != null) return server
+        return local.onboarded.first()
+    }
     fun dismissGate() = gate.dismiss()
 }

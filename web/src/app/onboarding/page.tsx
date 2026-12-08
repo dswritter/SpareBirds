@@ -23,7 +23,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
   if (!viewer.user) redirect(`/signin?next=${encodeURIComponent("/onboarding")}`);
   const { data } = await viewer.supabase
     .from("preferences")
-    .select("scope, radius_km, categories, availability, min_pay, women_safe_first")
+    .select("scope, radius_km, categories, availability, min_pay, women_safe_first, include_remote, city")
     .maybeSingle();
   return (
     <div className="narrow">
@@ -32,6 +32,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
         editing={editing}
         isBusiness={Boolean(viewer.profile?.is_business)}
         area={viewer.profile?.home_area ?? null}
+        profileCity={viewer.profile?.city ?? null}
         initial={{
           scope: data?.scope ?? "nearby",
           radiusKm: data?.radius_km ?? 5,
@@ -39,6 +40,8 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
           availability: data?.availability ?? "000000000000000111111",
           minPay: data?.min_pay ?? 0,
           womenSafeFirst: data?.women_safe_first ?? false,
+          includeRemote: data?.include_remote ?? true,
+          city: data?.city ?? null,
         }}
       />
     </div>

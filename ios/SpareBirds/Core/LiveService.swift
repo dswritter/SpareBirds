@@ -72,13 +72,14 @@ final class LiveService: SpareBirdsService {
         let p_scope: String, p_radius_km: Int, p_city: String?
         let p_from: Date, p_to: Date
         let p_categories: [String]?, p_min_pay: Int, p_limit: Int, p_offset: Int
+        let p_include_remote: Bool
     }
 
     func slotsNearby(_ q: NearbyQuery) async throws -> [NearbySlot] {
         let params = NearbyParams(
             p_lat: q.lat, p_lng: q.lng, p_scope: q.scope.rawValue, p_radius_km: q.radiusKm, p_city: q.city,
             p_from: q.from, p_to: q.to, p_categories: q.categories?.map(\.rawValue), p_min_pay: q.minPay,
-            p_limit: min(q.limit, 50), p_offset: q.offset)
+            p_limit: min(q.limit, 50), p_offset: q.offset, p_include_remote: q.scope == .remote || q.includeRemote)
         return try await call { try await client.rpc("slots_nearby", params: params).execute().value }
     }
 
@@ -296,7 +297,7 @@ final class LiveService: SpareBirdsService {
         let me = try requireUser()
         return try await call {
             try await client.from("preferences")
-                .select("scope,radius_km,categories,availability,min_pay,women_safe_first")
+                .select("scope,radius_km,categories,availability,min_pay,women_safe_first,include_remote,city,onboarded_at")
                 .eq("user_id", value: me).single().execute().value
         }
     }
@@ -304,6 +305,14 @@ final class LiveService: SpareBirdsService {
     func savePreferences(_ p: Preferences) async throws {
         let me = try requireUser()
         try await call { _ = try await client.from("preferences").update(p).eq("user_id", value: me).execute() }
+    }
+
+    func markOnboarded() async throws {
+        let me = try requireUser()
+        struct Row: Encodable { let onboarded_at: Date }
+        try await call {
+            _ = try await client.from("preferences").update(Row(onboarded_at: .now)).eq("user_id", value: me).execute()
+        }
     }
 
     // MARK: Community

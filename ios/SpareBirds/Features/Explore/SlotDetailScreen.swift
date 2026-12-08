@@ -132,7 +132,7 @@ struct SlotDetailScreen: View {
     @ViewBuilder private func bottomBar(_ d: SlotDetail) -> some View {
         HStack(spacing: 10) {
             if d.isMine {
-                Text("This is your slot. Manage it in My slots.").font(Typeface.hind(14, .medium)).foregroundStyle(SpareBirdsColor.ink2)
+                Text("This is your slot. Manage it in My nest.").font(Typeface.hind(14, .medium)).foregroundStyle(SpareBirdsColor.ink2)
                 Spacer()
                 Button("Open") { app.tab = .mySlots }.buttonStyle(.primarySmall)
             } else if app.isBusiness {

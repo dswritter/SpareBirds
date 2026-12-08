@@ -20,6 +20,7 @@ data class PrefsUiState(
     val prefs: Preferences = Preferences(),
     val page: Int = 0,
     val place: String = "your area",
+    val profileCity: String? = null,
     val saving: Boolean = false,
     val done: Boolean = false,
 )
@@ -39,8 +40,13 @@ class PrefsViewModel @Inject constructor(
             val localPrefs = local.preferencesNow()
             val server = if (auth.isSignedIn) runCatching { profiles.preferences() }.getOrNull() else null
             val me = profiles.me.value
+            val prefs = server ?: localPrefs
             _state.update {
-                it.copy(prefs = server ?: localPrefs, place = me?.homeArea ?: me?.city ?: app.sparebirds.core.BackendConfig.DEFAULT_CITY)
+                it.copy(
+                    prefs = prefs.copy(city = prefs.city ?: me?.city),
+                    place = me?.homeArea ?: me?.city ?: app.sparebirds.core.BackendConfig.DEFAULT_CITY,
+                    profileCity = me?.city,
+                )
             }
         }
     }
@@ -63,10 +69,13 @@ class PrefsViewModel @Inject constructor(
     fun save() {
         viewModelScope.launch {
             _state.update { it.copy(saving = true) }
-            val p = _state.value.prefs
+            val st = _state.value
+            // Blank or the profile's own city means "use the profile city", stored as null.
+            val city = st.prefs.city?.trim()?.take(60)?.takeIf { it.length >= 2 && !it.equals(st.profileCity, ignoreCase = true) }
+            val p = st.prefs.copy(city = city)
             local.setPreferences(p)
             if (auth.isSignedIn) {
-                try { profiles.savePreferences(p) } catch (e: AppException) { messages.show(e.copy) }
+                try { profiles.savePreferences(p, markOnboarded = true) } catch (e: AppException) { messages.show(e.copy) }
             }
             local.setOnboarded()
             _state.update { it.copy(saving = false, done = true) }
@@ -75,6 +84,9 @@ class PrefsViewModel @Inject constructor(
 
     fun skip() {
         viewModelScope.launch {
+            if (auth.isSignedIn) {
+                try { profiles.markOnboarded() } catch (e: AppException) { messages.show(e.copy) }
+            }
             local.setOnboarded()
             _state.update { it.copy(done = true) }
         }

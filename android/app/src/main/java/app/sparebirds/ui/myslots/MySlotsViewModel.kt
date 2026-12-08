@@ -41,7 +41,7 @@ data class MySlotsUiState(
     val notifications: List<NotificationRow>? = null,
     val unread: Int = 0,
 ) {
-    /** The Applied ↔ Posted toggle shows only when the user has both, and never for businesses. */
+    /** The Going ↔ Hosting toggle shows only when the user has both, and never for businesses. */
     val showToggle: Boolean get() = !isBusiness && counts.appliedUpcoming > 0 && counts.postedUpcoming > 0
     val showingPosted: Boolean get() = isBusiness || view == 1
 }

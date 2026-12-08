@@ -10,7 +10,7 @@ enum ExploreScope: String, Codable, Sendable, CaseIterable, Identifiable {
         switch self {
         case .nearby: "Nearby"
         case .city: "Whole city"
-        case .remote: "Remote"
+        case .remote: "Remote only"
         }
     }
 }
@@ -229,7 +229,7 @@ struct SlotBrief: Codable, Sendable, Identifiable, Hashable {
     }
 }
 
-/// My slots → Applied: an application with its slot embedded.
+/// My nest → Going: an application with its slot embedded.
 struct MyApplication: Codable, Sendable, Identifiable, Hashable {
     let id: UUID
     let status: ApplicationStatus
@@ -241,7 +241,7 @@ struct MyApplication: Codable, Sendable, Identifiable, Hashable {
     }
 }
 
-/// My slots → Posted: a slot with its applications' statuses embedded.
+/// My nest → Hosting: a slot with its applications' statuses embedded.
 struct PostedSlot: Codable, Sendable, Identifiable, Hashable {
     let id: UUID
     let title: String
@@ -327,14 +327,49 @@ struct Preferences: Codable, Sendable, Hashable {
     var availability: String
     var minPay: Int
     var womenSafeFirst: Bool
+    /// Mix remote slots into the nearby and city feeds.
+    var includeRemote = true
+    /// Overrides the profile city for the "Whole city" scope; nil means use the profile's city.
+    var city: String?
+    /// Read-only from the server: set once first-run preferences were saved or skipped. Never encoded.
+    var onboardedAt: Date?
 
     static let `default` = Preferences(
         scope: .nearby, radiusKm: 5, categories: SlotCategory.allCases,
         availability: "000000000000000111111", minPay: 0, womenSafeFirst: false)
 
     enum CodingKeys: String, CodingKey {
-        case scope, categories, availability
+        case scope, categories, availability, city
         case radiusKm = "radius_km", minPay = "min_pay", womenSafeFirst = "women_safe_first"
+        case includeRemote = "include_remote", onboardedAt = "onboarded_at"
+    }
+}
+
+extension Preferences {
+    // Tolerates prefs persisted locally before include_remote / city existed.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            scope: try c.decode(ExploreScope.self, forKey: .scope), radiusKm: try c.decode(Int.self, forKey: .radiusKm),
+            categories: try c.decode([SlotCategory].self, forKey: .categories),
+            availability: try c.decode(String.self, forKey: .availability), minPay: try c.decode(Int.self, forKey: .minPay),
+            womenSafeFirst: try c.decode(Bool.self, forKey: .womenSafeFirst),
+            includeRemote: try c.decodeIfPresent(Bool.self, forKey: .includeRemote) ?? true,
+            city: try c.decodeIfPresent(String.self, forKey: .city),
+            onboardedAt: try c.decodeIfPresent(Date.self, forKey: .onboardedAt))
+    }
+
+    // `city` is always written (null clears the override); `onboarded_at` is set separately by `markOnboarded()`.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(scope, forKey: .scope)
+        try c.encode(radiusKm, forKey: .radiusKm)
+        try c.encode(categories, forKey: .categories)
+        try c.encode(availability, forKey: .availability)
+        try c.encode(minPay, forKey: .minPay)
+        try c.encode(womenSafeFirst, forKey: .womenSafeFirst)
+        try c.encode(includeRemote, forKey: .includeRemote)
+        try c.encode(city, forKey: .city)
     }
 }
 
@@ -376,7 +411,7 @@ struct SlotCounts: Codable, Sendable, Hashable {
         case appliedUpcoming = "applied_upcoming", postedUpcoming = "posted_upcoming"
         case newApplicants = "new_applicants", isBusiness = "is_business"
     }
-    /// Product rule: the Applied ↔ Posted toggle shows only when the user has both, and never for businesses.
+    /// Product rule: the Going ↔ Hosting toggle shows only when the user has both, and never for businesses.
     var showsToggle: Bool { isBusiness != true && appliedUpcoming > 0 && postedUpcoming > 0 }
 }
 

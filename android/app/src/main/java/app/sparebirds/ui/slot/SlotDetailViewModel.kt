@@ -107,7 +107,7 @@ class SlotDetailViewModel @Inject constructor(
         val s = _state.value.slot ?: return
         gate.runOrGate(GateRequest(GateReason.SAVE, gateSlot(s))) {
             val saved = local.toggleSaved(s.id)
-            messages.show(if (saved) "Saved. Find it under My slots." else "Removed from saved")
+            messages.show(if (saved) "Saved. Find it under My nest." else "Removed from saved")
         }
     }
 }

@@ -7,7 +7,7 @@ enum AppTab: Hashable, CaseIterable {
     var title: String {
         switch self {
         case .explore: "Explore"
-        case .mySlots: "My slots"
+        case .mySlots: "My nest"
         case .post: "Post"
         case .community: "Community"
         case .profile: "Profile"
@@ -157,7 +157,17 @@ final class AppModel {
             try? await Task.sleep(for: .milliseconds(350)) // let the sheet dismiss
             await resume(g.action)
         } else if phase == .welcome {
-            phase = .preferences
+            // The auth stream may still be loading prefs, so ask the server directly if we don't know yet.
+            if preferences.onboardedAt == nil, isSignedIn, let p = try? await service?.preferences() {
+                preferences = p; persistPrefs()
+            }
+            if preferences.onboardedAt != nil {
+                // Already onboarded on another device or install; don't ask again.
+                defaults.set(true, forKey: Keys.onboarded)
+                phase = .main
+            } else {
+                phase = .preferences
+            }
         }
     }
 
@@ -165,9 +175,13 @@ final class AppModel {
         phase = .preferences
     }
 
-    func finishOnboarding() {
+    /// Called when first-run preferences are saved or skipped. Signed-in users are marked onboarded on the server too.
+    func finishOnboarding() async {
         defaults.set(true, forKey: Keys.onboarded)
         phase = .main
+        if isSignedIn, let service, (try? await service.markOnboarded()) != nil {
+            preferences.onboardedAt = .now
+        }
     }
 
     func signOut() async {
@@ -233,7 +247,7 @@ final class AppModel {
         let want = on ?? !savedSlotIDs.contains(id)
         if want { savedSlotIDs.insert(id) } else { savedSlotIDs.remove(id) }
         defaults.set(savedSlotIDs.map(\.uuidString), forKey: Keys.saved)
-        if want { toast = Toast(text: "Saved. Find it in My slots.") }
+        if want { toast = Toast(text: "Saved. Find it in My nest.") }
     }
 
     func isSaved(_ id: UUID) -> Bool { savedSlotIDs.contains(id) }
@@ -266,5 +280,6 @@ final class AppModel {
 
     func show(_ e: AppError) { toast = Toast(text: e.message, isError: true) }
 
-    var cityForExplore: String { profile?.city ?? AppConfig.defaultCity }
+    var cityForExplore: String { preferences.city ?? profileCity }
+    var profileCity: String { profile?.city ?? AppConfig.defaultCity }
 }

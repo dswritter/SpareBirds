@@ -13,12 +13,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private val prefsJson = Json { encodeDefaults = true }
 
 private const val PROFILE_COLUMNS =
     "id,display_name,is_business,business_name,bio,avatar_path,home_area,city,skills,languages,id_verified,created_at"
@@ -127,15 +132,36 @@ class ProfileRepository @Inject constructor(
     suspend fun preferences(): Preferences? {
         val uid = backend.uidOrNull() ?: return null
         return backend.call {
-            from("preferences").select(Columns.raw("scope,radius_km,categories,availability,min_pay,women_safe_first")) {
+            from("preferences").select(Columns.raw("scope,radius_km,categories,availability,min_pay,women_safe_first,include_remote,city")) {
                 filter { eq("user_id", uid) }
             }.decodeSingleOrNull<Preferences>()
         }
     }
 
-    suspend fun savePreferences(p: Preferences) {
+    /** Whether the server has the first-run preferences step done; null for guests or a missing row. */
+    suspend fun onboarded(): Boolean? {
+        val uid = backend.uidOrNull() ?: return null
+        return backend.call {
+            from("preferences").select(Columns.raw("onboarded_at")) { filter { eq("user_id", uid) } }.decodeSingleOrNull<OnboardedRow>()
+        }?.let { it.onboardedAt != null }
+    }
+
+    /** Writes every preference column; [markOnboarded] also stamps `onboarded_at`. */
+    suspend fun savePreferences(p: Preferences, markOnboarded: Boolean = false) {
         val uid = requireUid()
-        backend.call { from("preferences").update(p) { filter { eq("user_id", uid) } } }
+        val fields = JsonObject(
+            prefsJson.encodeToJsonElement(Preferences.serializer(), p).jsonObject +
+                (if (markOnboarded) mapOf("onboarded_at" to JsonPrimitive(Instant.now().toString())) else emptyMap())
+        )
+        backend.call { from("preferences").update(fields) { filter { eq("user_id", uid) } } }
+    }
+
+    /** Skipping the first-run step: stamps `onboarded_at` only, leaving the other preferences alone. */
+    suspend fun markOnboarded() {
+        val uid = requireUid()
+        backend.call {
+            from("preferences").update(buildJsonObject { put("onboarded_at", Instant.now().toString()) }) { filter { eq("user_id", uid) } }
+        }
     }
 
     suspend fun notifications(): List<NotificationRow> {

@@ -235,6 +235,8 @@
   .prefbar .group { display: contents; }
   .where { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
   .where svg { color: var(--red); }
+  .where .city-in { font: inherit; color: var(--board); border: 0; border-bottom: 1.5px dashed var(--line-2); background: transparent; padding: 2px 2px; min-width: 0; }
+  .where .city-in:focus { outline: none; border-bottom-color: var(--board); }
   .where button.locate { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--board); width: 30px; height: 30px; justify-content: center; border-radius: 8px; }
   .where button.locate:hover { background: #f4f6fa; }
   .where button.locate svg { color: var(--board); }

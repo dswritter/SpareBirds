@@ -94,7 +94,7 @@ fun MySlotsScreen(
 ) {
     Column(Modifier.fillMaxSize().background(C.ground).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("My slots", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            Text("My nest", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 22.sp)
             if (!state.guest) Box {
                 IconTap(SlotIcons.bell, if (state.unread > 0) "Notifications, ${state.unread} new" else "Notifications", onBell, tint = C.ink2)
                 if (state.unread > 0) Box(Modifier.align(Alignment.TopEnd).offset((-10).dp, 10.dp).size(9.dp).background(C.bad, CircleShape))
@@ -102,7 +102,7 @@ fun MySlotsScreen(
         }
         when {
             state.guest -> Box(Modifier.padding(20.dp)) {
-                EmptyState("Your slots live here", "Sign in to see slots you've booked and the ones you've posted.", icon = SlotIcons.cal, action = "Sign in" to onSignIn)
+                EmptyState("Your nest lives here", "Sign in to see slots you're going to and the ones you're hosting.", icon = SlotIcons.cal, action = "Sign in" to onSignIn)
             }
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.board) }
             state.error != null -> Box(Modifier.padding(20.dp)) { EmptyState("Couldn't load your slots", state.error, icon = SlotIcons.alert, action = "Try again" to onRetry) }
@@ -120,7 +120,7 @@ private fun Content(state: MySlotsUiState, onView: (Int) -> Unit, onOpen: (MineR
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         if (state.showToggle) item {
             Segmented(
-                listOf("Applied", "Posted"), if (posted) 1 else 0, onView,
+                listOf("Going", "Hosting"), if (posted) 1 else 0, onView,
                 Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp),
                 badges = listOf(state.counts.appliedUpcoming, state.counts.postedUpcoming), groupLabel = "View",
             )
@@ -130,15 +130,15 @@ private fun Content(state: MySlotsUiState, onView: (Int) -> Unit, onOpen: (MineR
             val c = state.counts
             when {
                 !posted && c.newApplicants > 0 ->
-                    Notice("${c.newApplicants} new ${if (c.newApplicants == 1) "applicant" else "applicants"} on your posted slots.", Modifier.padding(bottom = 12.dp), icon = SlotIcons.users, action = "Review" to { onView(1) })
+                    Notice("${c.newApplicants} new ${if (c.newApplicants == 1) "applicant" else "applicants"} on slots you're hosting.", Modifier.padding(bottom = 12.dp), icon = SlotIcons.users, action = "Review" to { onView(1) })
                 posted && !state.isBusiness && c.appliedUpcoming > 0 ->
-                    Notice("You're booked on ${c.appliedUpcoming} upcoming ${if (c.appliedUpcoming == 1) "slot" else "slots"}.", Modifier.padding(bottom = 12.dp), icon = SlotIcons.cal, action = "View" to { onView(0) })
+                    Notice("You're going to ${c.appliedUpcoming} upcoming ${if (c.appliedUpcoming == 1) "slot" else "slots"}.", Modifier.padding(bottom = 12.dp), icon = SlotIcons.cal, action = "View" to { onView(0) })
                 else -> Spacer(Modifier.height(4.dp))
             }
         }
         if (rows.isEmpty()) item {
-            if (posted) EmptyState("Nothing posted yet", "Need a hand for a few hours? Post a slot and people nearby can book it.", icon = SlotIcons.plusThin, action = "Post a slot" to onPost)
-            else EmptyState("No bookings yet", "Swipe through Explore and book a slot that fits your free time.", icon = SlotIcons.compass, action = "Explore slots" to onExplore)
+            if (posted) EmptyState("Not hosting anything yet", "Need a hand for a few hours? Post a slot and people nearby can book it.", icon = SlotIcons.plusThin, action = "Post a slot" to onPost)
+            else EmptyState("Not going to anything yet", "Swipe through Explore and book a slot that fits your free time.", icon = SlotIcons.compass, action = "Explore slots" to onExplore)
         }
         groups.forEach { (label, list) ->
             item(key = "h-$label") { SectionLabel(label, Modifier.padding(top = 10.dp, bottom = 8.dp)) }

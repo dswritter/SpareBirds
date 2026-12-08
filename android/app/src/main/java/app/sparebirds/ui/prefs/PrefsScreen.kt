@@ -60,6 +60,7 @@ import app.sparebirds.ui.components.Segmented
 import app.sparebirds.ui.components.SlotButton
 import app.sparebirds.ui.components.SlotChip
 import app.sparebirds.ui.components.SlotSwitch
+import app.sparebirds.ui.components.SlotTextField
 import app.sparebirds.ui.components.card
 import app.sparebirds.ui.theme.SlotIcons
 import app.sparebirds.ui.theme.Tint
@@ -145,7 +146,7 @@ private fun WhereWhen(state: PrefsUiState, p: Preferences, onUpdate: ((Preferenc
     Title("Where and when should we look?", "This tunes Explore. Posting a slot works anywhere.")
     Q("How far will you travel?")
     Segmented(
-        listOf("Nearby", "Whole city", "Remote"),
+        listOf("Nearby", "Whole city", "Remote only"),
         scopes.indexOf(p.scope).coerceAtLeast(0),
         { i -> onUpdate { it.copy(scope = scopes[i]) } },
         Modifier.fillMaxWidth(),
@@ -184,11 +185,27 @@ private fun WhereWhen(state: PrefsUiState, p: Preferences, onUpdate: ((Preferenc
             Spacer(Modifier.weight(1f)); Text("10", color = C.ink3, fontSize = 12.sp); Spacer(Modifier.weight(1f))
             Text("20 km", color = C.ink3, fontSize = 12.sp)
         }
-    } else {
-        Text(
-            if (p.scope == "city") "Slots anywhere in ${state.place}, plus remote work." else "Only remote work you can do from home.",
-            color = C.ink3, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp),
+    } else if (p.scope == "city") {
+        SlotTextField(
+            p.city.orEmpty(), { v -> onUpdate { it.copy(city = v) } },
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+            label = "City", placeholder = state.profileCity ?: "Your city",
         )
+    } else {
+        Text("Only remote work you can do from home.", color = C.ink3, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+    }
+    if (p.scope != "remote") {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 14.dp).card(12.dp, 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SlotSwitch(p.includeRemote, { v -> onUpdate { it.copy(includeRemote = v) } }, "Also show remote work")
+            Column(Modifier.weight(1f)) {
+                Text("Also show remote work", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Work-from-home slots mixed into your feed.", color = C.ink3, fontSize = 13.sp, lineHeight = 17.sp)
+            }
+        }
     }
 
     Q("When are you usually free?")

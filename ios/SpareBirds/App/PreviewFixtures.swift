@@ -190,6 +190,7 @@ final class PreviewFixtures: SpareBirdsService, @unchecked Sendable {
         return p
     }
     func savePreferences(_ p: Preferences) async throws {}
+    func markOnboarded() async throws {}
 
     func communityPosts(kind: PostKind?) async throws -> [CommunityPost] {
         let rohan = Self.person("Rohan K.")

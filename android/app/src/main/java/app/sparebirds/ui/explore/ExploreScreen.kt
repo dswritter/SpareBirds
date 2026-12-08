@@ -139,7 +139,7 @@ fun ExploreScreen(
                 state.notConfigured -> EmptyState("Backend not configured", "Add SUPABASE_URL and SUPABASE_ANON_KEY to android/local.properties, then rebuild. See docs/setup.md.", icon = SlotIcons.alert)
                 state.error != null -> EmptyState("Couldn't load slots", state.error, icon = SlotIcons.alert, action = "Try again" to onRetry)
                 card == null -> EmptyState(
-                    if (state.cards.isEmpty()) "No slots match yet" else "That's everything for now",
+                    if (state.cards.isEmpty()) "Nothing up for grabs yet" else "That's everything for now",
                     if (state.cards.isEmpty()) "Try a wider distance or more work types." else "New slots appear all week. Check back soon.",
                     icon = SlotIcons.compass,
                     action = if (state.cards.isEmpty()) "Change preferences" to onFilters else "Start over" to onRetry,

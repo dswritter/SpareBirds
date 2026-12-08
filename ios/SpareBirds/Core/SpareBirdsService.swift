@@ -6,6 +6,8 @@ struct NearbyQuery: Sendable, Hashable {
     var lng: Double?
     var radiusKm = 5
     var city: String? = AppConfig.defaultCity
+    /// Mix remote slots into nearby / city results (always true for the remote scope).
+    var includeRemote = true
     var from: Date = .now
     var to: Date = .now.addingTimeInterval(14 * 86_400)
     var categories: [SlotCategory]?
@@ -68,6 +70,8 @@ protocol SpareBirdsService: Sendable {
     func saveWorker(_ id: UUID) async throws
     func preferences() async throws -> Preferences
     func savePreferences(_ p: Preferences) async throws
+    /// Sets `preferences.onboarded_at` to now, leaving the other preferences untouched.
+    func markOnboarded() async throws
 
     // Community
     func communityPosts(kind: PostKind?) async throws -> [CommunityPost]
